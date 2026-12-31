@@ -1,0 +1,2969 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>WODTrack — Diário de Treinos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b1117;
+      --bg-elev: #131b24;
+      --bg-soft: #1a2430;
+      --bg-hover: #212e3d;
+      --header: #0f161f;
+      --header-fg: #f4f7fa;
+      --header-mut: #8fa3b8;
+      --fg: #eef3f8;
+      --mut: #8da0b3;
+      --line: #233040;
+      --accent: #ef4444;
+      --accent-soft: rgba(239, 68, 68, 0.16);
+      --ok: #22c55e;
+      --ok-soft: rgba(34, 197, 94, 0.16);
+      --warn: #f59e0b;
+      --warn-soft: rgba(245, 158, 11, 0.16);
+      --info: #3b82f6;
+      --info-soft: rgba(59, 130, 246, 0.16);
+      --shadow: 0 8px 28px rgba(0, 0, 0, 0.32);
+      --radius: 16px;
+      --radius-sm: 10px;
+      color-scheme: dark;
+      box-sizing: border-box;
+    }
+
+    :root[data-theme="light"] {
+      --bg: #edf1f6;
+      --bg-elev: #ffffff;
+      --bg-soft: #f3f6fa;
+      --bg-hover: #e7edf4;
+      --header: #131c26;
+      --header-fg: #f8fafc;
+      --header-mut: #9db0c4;
+      --fg: #131c26;
+      --mut: #5a6978;
+      --line: #dce3ec;
+      --accent: #dc2626;
+      --accent-soft: rgba(220, 38, 38, 0.1);
+      --ok: #16a34a;
+      --ok-soft: rgba(22, 163, 74, 0.12);
+      --warn: #d97706;
+      --warn-soft: rgba(217, 119, 6, 0.13);
+      --info: #2563eb;
+      --info-soft: rgba(37, 99, 235, 0.12);
+      --shadow: 0 6px 22px rgba(19, 28, 38, 0.08);
+      color-scheme: light;
+    }
+
+    *, *::before, *::after { box-sizing: inherit; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font: 400 15px/1.45 'Barlow', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      padding: env(safe-area-inset-top, 0) 0 env(safe-area-inset-bottom, 0);
+    }
+
+    .hidden, [hidden] { display: none !important; }
+
+    .app {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 10px 10px 56px;
+      transition: max-width 0.2s ease;
+    }
+
+    @media (min-width: 820px) {
+      .app { padding: 16px 16px 64px; }
+      .app.wide { max-width: 960px; }
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+      color: inherit;
+      background: var(--bg-elev);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      min-height: 40px;
+      padding: 8px 12px;
+      transition: background 0.15s, border-color 0.15s, transform 0.08s;
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    button:active:not(:disabled) { transform: scale(0.97); }
+    button:disabled { opacity: 0.42; cursor: not-allowed; }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--info);
+      outline-offset: 2px;
+    }
+
+    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    button.ok { background: var(--ok); border-color: var(--ok); color: #fff; }
+    button.ghost { background: transparent; border-color: transparent; }
+    button.soft { background: var(--bg-soft); border-color: var(--line); }
+    button.icon-btn { width: 40px; height: 40px; padding: 0; border-radius: 10px; }
+    button.mini { min-height: 32px; padding: 4px 10px; font-size: 13px; border-radius: 8px; }
+
+    .card {
+      background: var(--bg-elev);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+    }
+
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .row-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 820px) {
+      .app.wide .grid-2 { grid-template-columns: 1fr 1fr; }
+    }
+
+    .muted { color: var(--mut); font-size: 13px; }
+    .num { font-family: 'Barlow Condensed', system-ui, sans-serif; font-weight: 700; letter-spacing: 0.01em; }
+    .pos { color: var(--ok); font-weight: 700; }
+    .neg { color: var(--accent); font-weight: 700; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge.ok { background: var(--ok-soft); color: var(--ok); }
+    .badge.warn { background: var(--warn-soft); color: var(--warn); }
+    .badge.accent { background: var(--accent-soft); color: var(--accent); }
+    .badge.info { background: var(--info-soft); color: var(--info); }
+
+    .header {
+      background: var(--header);
+      color: var(--header-fg);
+      border-radius: 18px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      position: relative;
+    }
+    .header button {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.16);
+      color: var(--header-fg);
+    }
+    .header button:hover:not(:disabled) { background: rgba(255, 255, 255, 0.16); }
+    .header h1 {
+      font: 800 28px/1 'Barlow Condensed', system-ui, sans-serif;
+      margin: 0;
+      letter-spacing: 0.02em;
+    }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .header .sub {
+      font-size: 13px;
+      color: var(--header-mut);
+      margin-top: 2px;
+    }
+    .header .hdr-date {
+      font-size: clamp(11px, 3vw, 13px);
+      color: var(--header-mut);
+      margin-top: 2px;
+      opacity: 0.85;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .header .year-select {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--header-fg);
+      min-height: 36px;
+      padding: 4px 10px;
+      font-family: 'Barlow Condensed', system-ui, sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .header .year-select:hover { background: rgba(255, 255, 255, 0.16); }
+    .header .year-select option {
+      background: var(--bg-elev);
+      color: var(--fg);
+    }
+
+    .menu-pop {
+      position: absolute;
+      top: 60px;
+      right: 12px;
+      background: var(--bg-elev);
+      color: var(--fg);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 6px;
+      min-width: 250px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .menu-pop .menu-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 6px 2px 10px;
+    }
+    .menu-pop .menu-head .menu-label {
+      padding: 0;
+    }
+    .menu-pop .year-select {
+      background: var(--bg-soft);
+      border: 1px solid var(--line);
+      color: var(--fg);
+      min-height: 30px;
+      padding: 2px 8px;
+      font-family: 'Barlow Condensed', system-ui, sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .menu-pop .year-select:hover { background: var(--bg-hover); }
+    .menu-pop button, .menu-toggle {
+      width: 100%;
+      justify-content: space-between;
+      background: transparent;
+      border: none;
+      color: var(--fg);
+      border-radius: 8px;
+      padding: 9px 10px;
+      min-height: 40px;
+      font-weight: 500;
+      font-size: 14px;
+      text-align: left;
+    }
+    .menu-pop button:hover, .menu-toggle:hover { background: var(--bg-soft); }
+    .menu-toggle { display: flex; align-items: center; cursor: pointer; }
+    .menu-sep { height: 1px; background: var(--line); margin: 4px 0; }
+    .menu-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--mut);
+      padding: 6px 10px 2px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 4px;
+      background: var(--bg-elev);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 4px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 6px;
+      z-index: 40;
+    }
+    .tabs button {
+      flex-direction: column;
+      gap: 3px;
+      border: none;
+      background: transparent;
+      color: var(--mut);
+      min-height: 52px;
+      padding: 6px 2px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.05;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tabs button svg { width: 19px; height: 19px; flex-shrink: 0; }
+    .tabs button:hover:not(.active) { background: var(--bg-soft); color: var(--fg); }
+    .tabs button.active {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 3px 12px rgba(239, 68, 68, 0.35);
+    }
+    @media (min-width: 520px) {
+      .tabs button { font-size: 12px; min-height: 54px; }
+    }
+
+    .checkin-bar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .checkin-bar select { min-width: 128px; font-weight: 600; }
+
+    .summary-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      text-align: center;
+    }
+    .stat-mini {
+      background: var(--bg-soft);
+      border-radius: 10px;
+      padding: 7px 4px;
+    }
+    .stat-mini .val {
+      font: 800 19px/1.1 'Barlow Condensed', system-ui, sans-serif;
+      display: block;
+    }
+    .stat-mini .lbl { font-size: 10.5px; color: var(--mut); font-weight: 600; }
+
+    .progress-track {
+      height: 9px;
+      background: var(--bg-soft);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 9px;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--accent);
+      transition: width 0.35s ease;
+    }
+    .progress-fill.done { background: var(--ok); }
+
+    .month-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .month-nav strong {
+      font: 800 24px/1 'Barlow Condensed', system-ui, sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .month-chips {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+      scrollbar-width: none;
+    }
+    .month-chips::-webkit-scrollbar { display: none; }
+    .month-chip {
+      min-height: 28px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--bg-soft);
+      color: var(--mut);
+      flex-shrink: 0;
+    }
+    .month-chip.active {
+      background: var(--fg);
+      color: var(--bg-elev);
+      border-color: var(--fg);
+    }
+    .month-big { font: 800 38px/1 'Barlow Condensed', system-ui, sans-serif; }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+      margin-top: 8px;
+    }
+    .cal-dow {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--mut);
+      text-transform: uppercase;
+      padding: 4px 0;
+    }
+    .cal-empty { aspect-ratio: 1; }
+    .cal-day {
+      aspect-ratio: 1;
+      min-height: 40px;
+      padding: 0;
+      border-radius: 11px;
+      border: 2px solid transparent;
+      background: var(--bg-soft);
+      color: var(--fg);
+      font: 700 17px 'Barlow Condensed', system-ui, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cal-day.marked { color: #fff; }
+    .cal-day.holiday { border-color: var(--warn); }
+    .cal-day.optional { border-style: dashed; border-color: var(--info); }
+    .cal-day.today { box-shadow: 0 0 0 2px var(--fg); }
+
+    .legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; font-size: 12px; color: var(--mut); }
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+    .swatch { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+    .swatch.hol { border: 2px solid var(--warn); background: transparent; }
+    .swatch.opt { border: 2px dashed var(--info); background: transparent; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    @media (min-width: 600px) {
+      .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .kpi-card {
+      background: var(--bg-elev);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-card .k-val { font: 800 28px/1 'Barlow Condensed', system-ui, sans-serif; display: block; margin-top: 4px; }
+    .kpi-card .k-lbl { font-size: 11.5px; color: var(--mut); font-weight: 600; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { padding: 8px 4px; border-bottom: 1px solid var(--line); text-align: right; }
+    th:first-child, td:first-child { text-align: left; }
+    th { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--mut); font-weight: 700; }
+    tr:last-child td { border-bottom: none; }
+    tr.total-row td { font-weight: 700; border-top: 2px solid var(--line); background: var(--bg-soft); }
+
+    .meta-ctrl { display: inline-flex; align-items: center; gap: 4px; }
+    .meta-ctrl button {
+      width: 24px; height: 24px; min-height: 24px; padding: 0;
+      border-radius: 6px; font-size: 14px; line-height: 1; background: var(--bg-soft);
+    }
+    .meta-ctrl span { min-width: 20px; text-align: center; font-weight: 700; }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 96px 1fr 48px;
+      align-items: center;
+      gap: 8px;
+      margin: 7px 0;
+      font-size: 13px;
+    }
+    .bar-track { height: 10px; background: var(--bg-soft); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; }
+
+    .pr-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--bg-soft);
+      margin-bottom: 8px;
+    }
+    .pr-item:hover { border-color: var(--accent); }
+    .pr-weight {
+      font: 800 24px/1 'Barlow Condensed', system-ui, sans-serif;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .step-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 5px;
+      margin-top: 8px;
+    }
+    .step-grid button { min-height: 36px; padding: 4px 2px; font-size: 13px; font-weight: 700; background: var(--bg-soft); }
+
+    .seg-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      background: var(--bg-soft);
+      border: 1px solid var(--line);
+      padding: 3px;
+      border-radius: 10px;
+    }
+    .seg-toggle button {
+      border: none; background: transparent; min-height: 34px;
+      font-size: 12.5px; color: var(--mut); border-radius: 7px; padding: 4px 8px;
+    }
+    .seg-toggle button.active {
+      background: var(--bg-elev); color: var(--fg);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+    }
+
+    .pct-row {
+      display: grid;
+      grid-template-columns: 46px 1fr 78px 72px;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 10px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: var(--bg-soft);
+      margin-bottom: 6px;
+      cursor: pointer;
+    }
+    .pct-row:hover { border-color: var(--info); }
+    .pct-row.active { border-color: var(--accent); background: var(--accent-soft); }
+    .pct-row .p-pct { font: 800 18px/1 'Barlow Condensed', system-ui, sans-serif; }
+    .pct-row .p-tot { font: 800 19px/1 'Barlow Condensed', system-ui, sans-serif; text-align: right; }
+    .pct-row .p-side { font-size: 11.5px; color: var(--mut); text-align: right; white-space: nowrap; }
+
+    .barbell-visual {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 2px;
+      padding: 14px 8px;
+      margin: 10px 0 6px;
+      background: var(--bg-soft);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow-x: auto;
+    }
+    .barbell-visual > :first-child { margin-left: auto; }
+    .barbell-visual > :last-child { margin-right: auto; }
+    .barbell-shaft {
+      height: 10px;
+      min-width: 56px;
+      flex: 1;
+      max-width: 110px;
+      background: linear-gradient(180deg, #cbd5e1, #64748b);
+      border-radius: 3px;
+    }
+    .barbell-collar {
+      width: 8px;
+      height: 22px;
+      background: #94a3b8;
+      border-radius: 2px;
+    }
+    .plate-bar {
+      width: 16px;
+      border-radius: 4px;
+      border: 1px solid rgba(0, 0, 0, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font: 800 9px 'Barlow Condensed', sans-serif;
+    }
+    .plate-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .plate-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 44px;
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 999px;
+      font: 800 15px 'Barlow Condensed', system-ui, sans-serif;
+      border: 2px solid rgba(0, 0, 0, 0.18);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+    }
+    .p-25 { background: #dc2626; color: #fff; }
+    .p-20 { background: #2563eb; color: #fff; }
+    .p-15 { background: #eab308; color: #111827; }
+    .p-10 { background: #16a34a; color: #fff; }
+    .p-5  { background: #f8fafc; color: #111827; }
+    .p-250 { background: #111827; color: #fff; border-color: #475569; }
+    .p-2 { background: #0ea5e9; color: #fff; }
+    .p-125 { background: #94a3b8; color: #111827; }
+    .p-1 { background: #64748b; color: #fff; }
+
+    .plate-picker-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      margin: 10px 0 6px;
+    }
+    @media (min-width: 480px) {
+      .plate-picker-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    }
+    .plate-pick-btn {
+      min-height: 38px;
+      padding: 4px 6px;
+      border-radius: 10px;
+      font: 800 15px 'Barlow Condensed', system-ui, sans-serif;
+      border: 2px solid rgba(0, 0, 0, 0.2);
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.18);
+    }
+    .plate-chip.removable { cursor: pointer; }
+    .plate-chip.removable::after { content: ' ×'; font-size: 13px; opacity: 0.85; }
+
+    .plate-target-wrap {
+      display: flex;
+      justify-content: center;
+      margin: 6px 0 8px;
+    }
+    #plate-target-badge {
+      font-family: 'Barlow Condensed', system-ui, sans-serif;
+      font-size: 23px;
+      font-weight: 800;
+      padding: 6px 18px;
+      letter-spacing: 0.02em;
+    }
+
+    .bench-group {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+      background: var(--bg-soft);
+      margin-bottom: 10px;
+    }
+    .bench-attempt {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 0;
+      border-top: 1px solid var(--line);
+      font-size: 13px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(2px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+      padding: 12px;
+    }
+    @media (min-width: 600px) { .modal-backdrop { align-items: center; } }
+    .modal {
+      background: var(--bg-elev);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 460px;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 18px;
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.45);
+    }
+    .modal h2 { font: 800 24px/1.1 'Barlow Condensed', system-ui, sans-serif; margin: 0 0 12px; }
+    .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+    .field label { font-size: 12px; font-weight: 700; color: var(--mut); }
+
+    .toast {
+      position: fixed;
+      bottom: calc(16px + env(safe-area-inset-bottom, 0));
+      left: 50%;
+      transform: translateX(-50%);
+      background: #141c24;
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 10px 14px;
+      border-radius: 999px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 120;
+      max-width: calc(100vw - 24px);
+    }
+    .toast button {
+      min-height: 26px; padding: 2px 10px; font-size: 12px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16); border-color: rgba(255, 255, 255, 0.25); color: #fff;
+    }
+
+    .footer { text-align: center; font-size: 12px; color: var(--mut); margin-top: 16px; }
+
+    /* =====================================================================
+       RELATÓRIO IMPRESSO / PDF (@media print)
+    ===================================================================== */
+    #print-report { display: none; }
+
+    @media print {
+      @page { margin: 14mm; }
+      :root, :root[data-theme="dark"], :root[data-theme="light"] {
+        color-scheme: light;
+      }
+      body {
+        background: #ffffff !important;
+        color: #111827 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        font-family: 'Barlow', system-ui, -apple-system, sans-serif;
+      }
+      #app, #modal-backdrop, #toast { display: none !important; }
+      #print-report {
+        display: block !important;
+        color: #111827;
+        background: #ffffff;
+        font-size: 12px;
+        line-height: 1.4;
+      }
+      #print-report .pr-header {
+        border-bottom: 2px solid #dc2626;
+        padding-bottom: 8px;
+        margin-bottom: 14px;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 12px;
+      }
+      #print-report h1 {
+        font: 800 22px/1.1 'Barlow Condensed', system-ui, sans-serif;
+        margin: 0;
+        color: #111827;
+      }
+      #print-report .pr-meta {
+        font-size: 11px;
+        color: #4b5563;
+        text-align: right;
+      }
+      #print-report .pr-kpis {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        margin-bottom: 14px;
+      }
+      #print-report .pr-kpi {
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        padding: 8px 10px;
+        background: #f9fafb;
+      }
+      #print-report .pr-kpi-lbl {
+        display: block;
+        font-size: 10px;
+        text-transform: uppercase;
+        color: #4b5563;
+        font-weight: 700;
+      }
+      #print-report .pr-kpi-val {
+        display: block;
+        font: 800 18px/1.2 'Barlow Condensed', system-ui, sans-serif;
+        color: #111827;
+        margin-top: 2px;
+      }
+      #print-report .pr-section {
+        margin-top: 14px;
+        page-break-inside: avoid;
+      }
+      #print-report .pr-section h2 {
+        font: 700 14px/1.2 'Barlow Condensed', system-ui, sans-serif;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        margin: 0 0 6px;
+        color: #111827;
+        border-bottom: 1px solid #e5e7eb;
+        padding-bottom: 3px;
+      }
+      #print-report table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 11.5px;
+      }
+      #print-report th, #print-report td {
+        padding: 5px 6px;
+        border-bottom: 1px solid #e5e7eb;
+        text-align: right;
+        color: #111827;
+      }
+      #print-report th:first-child, #print-report td:first-child { text-align: left; }
+      #print-report th {
+        background: #f3f4f6;
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: #374151;
+      }
+      #print-report tr.total-row td {
+        font-weight: 700;
+        background: #f3f4f6;
+        border-top: 2px solid #9ca3af;
+      }
+      #print-report .pr-pos { color: #15803d; font-weight: 700; }
+      #print-report .pr-neg { color: #b91c1c; font-weight: 700; }
+      #print-report .pr-grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      #print-report .pr-box {
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        padding: 8px 10px;
+      }
+      #print-report .pr-compare-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        text-align: center;
+      }
+      #print-report .pr-compare-val {
+        font: 800 18px/1.1 'Barlow Condensed', system-ui, sans-serif;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app" class="app">
+    <header class="header">
+      <div class="row">
+        <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5h11"/><path d="M6.5 17.5h11"/><rect x="2" y="9" width="3" height="6" rx="1"/><rect x="19" y="9" width="3" height="6" rx="1"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </span>
+          <div style="min-width:0;">
+            <h1>WODTrack</h1>
+            <div id="hdr-date" class="hdr-date"></div>
+          </div>
+        </div>
+        <div class="row" style="gap:6px;">
+          <button id="btn-menu" class="icon-btn" title="Configurações e Backup" aria-label="Mais opções">⋮</button>
+        </div>
+      </div>
+
+      <div id="menu-pop" class="menu-pop hidden">
+        <div class="menu-head">
+          <div class="menu-label">Configurações</div>
+          <select id="sel-year" class="year-select" aria-label="Selecionar ano"></select>
+        </div>
+        <button id="act-edit-goal"><span>Editar meta anual e mensais</span><span>🎯</span></button>
+        <button id="act-edit-profile"><span>Perfil e peso</span><span>👤</span></button>
+        <button id="act-new-year"><span>Criar / acessar outro ano</span><span>📅</span></button>
+        <label class="menu-toggle">
+          <span>Modo escuro</span>
+          <input type="checkbox" id="chk-dark-mode" style="min-height:auto;width:18px;height:18px;">
+        </label>
+        <label class="menu-toggle">
+          <span>Pontos facultativos</span>
+          <input type="checkbox" id="chk-optional-hol" style="min-height:auto;width:18px;height:18px;">
+        </label>
+        <div class="menu-sep"></div>
+        <div class="menu-label">Backup e Dados</div>
+        <button id="act-export-json"><span>Exportar backup (.json)</span><span>⬇</span></button>
+        <button id="act-import-json"><span>Importar backup (.json)</span><span>⬆</span></button>
+        <button id="act-export-csv"><span>Exportar relatório (.csv)</span><span>📊</span></button>
+        <button id="act-export-pdf"><span>Exportar relatório (.pdf)</span><span>📄</span></button>
+        <button id="act-export-prs-wods-pdf"><span>Exportar PRs e WODs (.pdf)</span><span>🏆</span></button>
+        <button id="act-reset-seed" style="color:var(--accent);"><span>Restaurar dados originais</span><span>↺</span></button>
+      </div>
+    </header>
+
+    <input type="file" id="file-import" accept=".json,application/json" class="hidden">
+
+    <nav class="tabs" role="tablist" aria-label="Seções do aplicativo">
+      <button type="button" data-tab="mes" class="active" role="tab" aria-selected="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span>Mês</span>
+      </button>
+      <button type="button" data-tab="relatorio" role="tab" aria-selected="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        <span>Relatório</span>
+      </button>
+      <button type="button" data-tab="prs" role="tab" aria-selected="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+        <span>PRs</span>
+      </button>
+      <button type="button" data-tab="carga" role="tab" aria-selected="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5h11"/><path d="M6.5 17.5h11"/><rect x="2" y="9" width="3" height="6" rx="1"/><rect x="19" y="9" width="3" height="6" rx="1"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <span>Carga</span>
+      </button>
+      <button type="button" data-tab="benchmarks" role="tab" aria-selected="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M5 3 2 6"/><path d="m22 6-3-3"/><path d="M10 2h4"/></svg>
+        <span>WODs</span>
+      </button>
+    </nav>
+
+    <section id="view-mes">
+      <div id="checkin-bar" class="checkin-bar">
+        <button id="btn-checkin-today" class="primary">✓ Check-in de hoje</button>
+        <select id="sel-sport" aria-label="Modalidade"></select>
+      </div>
+
+      <div class="card" style="padding:11px 12px;">
+        <div class="summary-stats">
+          <div class="stat-mini">
+            <span id="sum-meta" class="val">229/235</span>
+            <span class="lbl">Meta anual</span>
+          </div>
+          <div class="stat-mini">
+            <span id="sum-rem-month" class="val">18/20</span>
+            <span class="lbl">Meta mensal</span>
+          </div>
+        </div>
+        <div class="progress-track">
+          <div id="sum-bar" class="progress-fill" style="width:0%"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="month-nav">
+          <button id="btn-prev-month" class="icon-btn" aria-label="Mês anterior">‹</button>
+          <strong id="month-title">Dezembro</strong>
+          <button id="btn-next-month" class="icon-btn" aria-label="Próximo mês">›</button>
+        </div>
+        <div id="month-chips" class="month-chips"></div>
+
+        <div class="row" style="margin-bottom:4px;">
+          <div>
+            <span id="month-big" class="month-big">0 de 0</span>
+            <span id="month-pct" class="muted" style="margin-left:6px;font-weight:700;">0%</span>
+          </div>
+          <span id="month-badge" class="badge warn">Faltam 0</span>
+        </div>
+        <div class="progress-track" style="margin-top:0;margin-bottom:10px;">
+          <div id="month-bar" class="progress-fill" style="width:0%"></div>
+        </div>
+
+        <div id="cal-grid" class="cal-grid"></div>
+        <div id="cal-legend" class="legend"></div>
+        <div id="cal-holidays" class="muted" style="margin-top:8px;"></div>
+        <div id="cal-hint" class="muted" style="margin-top:5px;"></div>
+      </div>
+    </section>
+
+    <section id="view-relatorio" class="hidden">
+      <div id="rel-kpis" class="kpi-grid"></div>
+
+      <div class="card">
+        <div class="row" style="margin-bottom:8px;">
+          <strong style="font-size:15px;">Treinos vs. Meta mensal</strong>
+          <span class="muted">Toque na barra para abrir o mês</span>
+        </div>
+        <div id="rel-chart"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card" style="overflow-x:auto;">
+          <div class="row" style="margin-bottom:6px;">
+            <strong>Tabela mensal — <span id="rel-year-lbl">2026</span></strong>
+            <div class="row" style="gap:6px;">
+              <button id="btn-export-pdf-rel" class="mini soft" type="button">Exportar PDF</button>
+              <button id="btn-edit-goals-rel" class="mini soft">Editar metas</button>
+            </div>
+          </div>
+          <table id="rel-table"></table>
+          <div id="rel-sum-alert" class="muted" style="margin-top:8px;"></div>
+        </div>
+
+        <div>
+          <div id="rel-compare" class="card"></div>
+          <div id="rel-sports" class="card"></div>
+          <div id="rel-weight" class="card"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-prs" class="hidden">
+      <div class="card">
+        <div class="row-wrap" style="justify-content:space-between;margin-bottom:10px;">
+          <strong style="font-size:17px;">Personal Records (PRs)</strong>
+          <div class="row" style="gap:6px;">
+            <button id="btn-export-prs-pdf" class="soft mini" type="button">Exportar PDF</button>
+            <button id="btn-add-pr" class="primary mini">+ Novo PR</button>
+          </div>
+        </div>
+        <div class="row" style="margin-bottom:10px;">
+          <input id="pr-search" type="search" placeholder="Buscar exercício..." style="flex:1;">
+          <select id="pr-sort" aria-label="Ordenar PRs" style="min-width:128px;">
+            <option value="az">A–Z</option>
+            <option value="weight">Maior peso</option>
+            <option value="date">Mais recente</option>
+          </select>
+        </div>
+        <div id="pr-list"></div>
+      </div>
+    </section>
+
+    <section id="view-carga" class="hidden">
+      <div class="card">
+        <div class="row" style="margin-bottom:10px;">
+          <div>
+            <strong style="font-size:17px;">Calculadora de Carga</strong>
+            <div id="carga-pr-info" class="muted">Referência inicial: 140 kg</div>
+          </div>
+          <div class="seg-toggle" style="width:108px;">
+            <button id="unit-kg" class="active" type="button">kg</button>
+            <button id="unit-lb" type="button">lb</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="carga-pr-select">Selecionar PR</label>
+          <select id="carga-pr-select" style="width:100%;"></select>
+        </div>
+
+        <div id="carga-epley-wrap" class="hidden" style="margin-bottom:10px;">
+          <div class="seg-toggle">
+            <button id="mode-reg" class="active" type="button">Peso registrado</button>
+            <button id="mode-1rm" type="button">Estimar 1RM (Epley)</button>
+          </div>
+          <div id="carga-epley-note" class="muted" style="margin-top:4px;font-size:12px;"></div>
+        </div>
+
+        <div class="field">
+          <label for="carga-base-input">Carga Base (<span id="carga-unit-lbl">kg</span>)</label>
+          <div class="row">
+            <input id="carga-base-input" type="number" step="0.5" min="1" value="140" style="flex:1;font:800 22px 'Barlow Condensed',sans-serif;">
+            <button id="btn-quick-100" class="soft mini" type="button">100</button>
+            <button id="btn-quick-140" class="soft mini" type="button">140</button>
+          </div>
+          <div class="step-grid">
+            <button type="button" data-step="-5">−5</button>
+            <button type="button" data-step="-2.5">−2,5</button>
+            <button type="button" data-step="-1">−1</button>
+            <button type="button" data-step="1">+1</button>
+            <button type="button" data-step="2.5">+2,5</button>
+            <button type="button" data-step="5">+5</button>
+          </div>
+        </div>
+
+        <div class="row-wrap" style="margin-top:10px;">
+          <div class="field" style="flex:1;min-width:130px;margin-bottom:0;">
+            <label for="carga-round">Arredondamento</label>
+            <select id="carga-round">
+              <option value="0">Exato</option>
+              <option value="0.5">0,5 kg</option>
+              <option value="1" selected>1 kg</option>
+              <option value="2.5">2,5 kg</option>
+              <option value="5">5 kg</option>
+            </select>
+          </div>
+          <div class="field" style="flex:1;min-width:130px;margin-bottom:0;">
+            <label for="carga-bar">Barra Olímpica</label>
+            <select id="carga-bar">
+              <option value="20" selected>Masculina (20 kg)</option>
+              <option value="15">Feminina (15 kg)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:12px;padding:10px 12px;background:var(--bg-soft);border:1px solid var(--line);border-radius:12px;">
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="muted" style="font-weight:700;">% personalizada:</span>
+            <input id="carga-custom-pct" type="number" step="0.5" min="1" max="200" placeholder="82.5" style="width:78px;min-height:34px;padding:4px 8px;">
+          </div>
+          <strong id="carga-custom-out" class="num" style="font-size:24px;color:var(--accent);">—</strong>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row">
+          <div>
+            <strong style="font-size:15px;">Anilhas por lado</strong>
+            <div id="plate-subtitle" class="muted">Toque em uma linha abaixo para montar a barra</div>
+          </div>
+        </div>
+        <div class="seg-toggle" style="margin-top:8px;">
+          <button id="plate-mode-auto" class="active" type="button">Auto</button>
+          <button id="plate-mode-manual" type="button">Manual</button>
+        </div>
+        <div id="plate-auto-controls" class="row" style="margin-top:8px;">
+          <label for="carga-max-plate" class="muted" style="font-weight:700;">Maior anilha</label>
+          <select id="carga-max-plate" style="min-width:110px;">
+            <option value="25" selected>25 kg</option>
+            <option value="20">20 kg</option>
+            <option value="15">15 kg</option>
+            <option value="10">10 kg</option>
+            <option value="5">5 kg</option>
+          </select>
+        </div>
+        <div id="plate-manual-controls" class="hidden">
+          <div id="plate-picker" class="plate-picker-grid"></div>
+          <div class="row" style="margin-top:4px;gap:6px;">
+            <button id="btn-plate-undo" class="mini soft" type="button" style="flex:1;">↶ Desfazer</button>
+            <button id="btn-plate-clear" class="mini soft" type="button" style="flex:1;color:var(--accent);">Limpar</button>
+          </div>
+        </div>
+        <div id="barbell-visual" class="barbell-visual"></div>
+        <div class="plate-target-wrap">
+          <span id="plate-target-badge" class="badge accent">140 kg</span>
+        </div>
+        <div id="plate-chips" class="plate-chips"></div>
+        <div id="plate-diff" class="muted" style="margin-top:6px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="row" style="margin-bottom:8px;">
+          <strong style="font-size:15px;">Tabela de Porcentagens (100% → 10%)</strong>
+          <span class="muted">Total · /lado</span>
+        </div>
+        <div id="carga-pct-list"></div>
+      </div>
+    </section>
+
+    <section id="view-benchmarks" class="hidden">
+      <div class="card">
+        <div class="row-wrap" style="justify-content:space-between;margin-bottom:10px;">
+          <strong style="font-size:17px;">Benchmarks (WODs)</strong>
+          <div class="row" style="gap:6px;">
+            <button id="btn-export-wods-pdf" class="soft mini" type="button">Exportar PDF</button>
+            <button id="btn-add-bench" class="primary mini">+ Novo registro</button>
+          </div>
+        </div>
+        <select id="bench-filter" style="width:100%;margin-bottom:10px;" aria-label="Filtrar benchmark">
+          <option value="">Todos os benchmarks</option>
+        </select>
+        <div id="bench-list"></div>
+      </div>
+    </section>
+
+    <footer id="footer-status" class="footer">Salvo neste aparelho</footer>
+  </div>
+
+  <div id="modal-backdrop" class="modal-backdrop hidden">
+    <div id="modal-box" class="modal"></div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status">
+    <span id="toast-msg"></span>
+    <span id="toast-actions" style="display:flex;gap:6px;"></span>
+  </div>
+
+  <!-- BLOCO DEDICADO DE IMPRESSÃO / PDF -->
+  <div id="print-report" aria-hidden="true"></div>
+
+  <script>
+    const STORAGE_KEY = 'wodtrack_v2';
+    const MONTHS = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+    const MONTHS_SHORT = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+    const DOW = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+    const PCTS = [100, 95, 90, 85, 80, 75, 70, 65, 60, 50, 40, 30, 20, 10];
+    const PLATES_KG = [25, 20, 15, 10, 5, 2.5, 2, 1.25, 1];
+    const KG_TO_LB = 2.20462262;
+
+    const SPORTS = [
+      { id: 'b', name: 'CrossFit', color: '#ef4444' },
+      { id: 'a', name: 'Musculação', color: '#8b5cf6' },
+      { id: 'c', name: 'Corrida', color: '#f97316' },
+      { id: 'd', name: 'Caminhada', color: '#22c55e' },
+      { id: 'e', name: 'Ciclismo', color: '#06b6d4' },
+      { id: 'f', name: 'Natação', color: '#3b82f6' },
+      { id: 'g', name: 'Futebol', color: '#65a30d' },
+      { id: 'h', name: 'Yoga', color: '#c026d3' },
+      { id: 'i', name: 'Pilates', color: '#a16207' },
+      { id: 'j', name: 'Luta', color: '#9f1239' },
+      { id: 'k', name: 'Dança', color: '#e11d48' },
+      { id: 'l', name: 'Vôlei', color: '#ca8a04' },
+      { id: 'm', name: 'Tênis', color: '#10b981' },
+      { id: 'n', name: 'Trilha', color: '#4d7c0f' },
+      { id: 'o', name: 'Outro', color: '#6b7280' }
+    ];
+
+    const RAW_2025 = [
+      '0100011101011110000111100011110',
+      '0011111001111100111100011111',
+      '0000111101111110110111011111001',
+      '111110011111001100101111100110',
+      '0000111110011111101111110111100',
+      '011110001111110111110011111000',
+      '0111101111110110011111111101111',
+      '1111111100111110011111001111110',
+      '111110011111001111100111110011',
+      '1110011111101111100111111011111',
+      '001111100000110011111001111100',
+      '1111110111111011111000000100100'
+    ];
+
+    const RAW_2026 = [
+      '0001111110011111001110100111110',
+      '1111110011111000011100111100',
+      '0111110011001001110100111110011',
+      '100001111101001110000111001111',
+      '1001111100111110011111001111100',
+      '111000011111001110000110010001',
+      '1110011111101111100100110011110',
+      '0011111001111100111110011111001',
+      '111100011110011111001111100111',
+      '1100011110001110001111100111111',
+      '001111001101110111000011111001',
+      '1111001111100111110001000010101'
+    ];
+
+    const SEED_PRS = [
+      { id: 'pr1', exercise: 'Back Squat', weight: 165, date: '2025-09-10', reps: 1, notes: '' },
+      { id: 'pr2', exercise: 'Bench press (Supino)', weight: 90, date: '2025-03-12', reps: 3, notes: '' },
+      { id: 'pr3', exercise: 'Clean and Jerk', weight: 90, date: '2025-06-10', reps: 2, notes: '' },
+      { id: 'pr4', exercise: 'Deadlift', weight: 180, date: '2025-05-20', reps: 1, notes: '' },
+      { id: 'pr5', exercise: 'Deadlift Sumo', weight: 120, date: '2025-09-08', reps: 5, notes: '' },
+      { id: 'pr6', exercise: 'Front Squat', weight: 130, date: '2025-05-22', reps: 4, notes: '' },
+      { id: 'pr7', exercise: 'Hang Clean', weight: 90, date: '2025-08-13', reps: 2, notes: '' },
+      { id: 'pr8', exercise: 'Power Clean', weight: 100, date: '2025-10-14', reps: 1, notes: '' },
+      { id: 'pr9', exercise: 'Power Snatch', weight: 80, date: '2025-10-20', reps: 1, notes: '' },
+      { id: 'pr10', exercise: 'Press', weight: 70, date: '2025-02-25', reps: 1, notes: '' },
+      { id: 'pr11', exercise: 'Push Press', weight: 90, date: '2025-04-09', reps: 2, notes: '' },
+      { id: 'pr12', exercise: 'Reverse Lunge', weight: 100, date: '2025-10-02', reps: 1, notes: '' },
+      { id: 'pr13', exercise: 'Squat Clean', weight: 90, date: '2025-05-08', reps: 3, notes: '' },
+      { id: 'pr14', exercise: 'Sumo - Deadlift Highpull', weight: 110, date: '2025-07-09', reps: 3, notes: '' },
+      { id: 'pr15', exercise: 'Thruster', weight: 90, date: '2025-12-01', reps: 2, notes: '' },
+      { id: 'pr16', exercise: 'Strict Press', weight: 70, date: '2025-11-13', reps: 2, notes: '' }
+    ];
+
+    const SEED_BENCHMARKS = [
+      { id: 'bm1', name: 'Grace', desc: '30 Repetições Clean and Jerk com 70kg largando a barra', date: '2025-10-14', time: '06:15', unit: 'mm:ss', notes: '70 kg' },
+      { id: 'bm2', name: 'Grace', desc: '30 Repetições Clean and Jerk com 70kg largando a barra', date: '2025-12-09', time: '05:25', unit: 'mm:ss', notes: '70 kg' },
+      { id: 'bm3', name: 'Grace', desc: '30 Repetições Clean and Jerk com 70kg largando a barra', date: '2026-08-04', time: '04:35', unit: 'mm:ss', notes: '70 kg' },
+      { id: 'bm4', name: 'Helen', desc: '12 Pull Up sem parar / 21 Swing América 13-8 / 400 run', date: '2025-12-11', time: '15:57', unit: 'mm:ss', notes: '24 kg' },
+      { id: 'bm5', name: 'Helen', desc: '12 Pull Up sem parar / 21 Swing América 13-8 / 400 run', date: '2026-02-09', time: '15:13', unit: 'mm:ss', notes: '24 kg' },
+      { id: 'bm6', name: 'Ingrid', desc: '3 Power Snatch 60 KG largando barra / 3 Bar over Burpee', date: '2025-12-16', time: '08:26', unit: 'mm:ss', notes: '60 kg' },
+      { id: 'bm7', name: 'Murph', desc: '1,6 km Run / 100 Pull Up / 200 Push Up / 300 Air Squat / 1,6 km Run', date: '2025-12-19', time: '01:44', unit: 'hh:mm', notes: '9:10 / ? / ? / 21:00 / 12:00' },
+      { id: 'bm8', name: 'Murph Hyrox', desc: '1,6 km sync / 100 Wall Ball div. / 200 Burpee div. / 300 Lunges div. / 1,6 km sync', date: '2026-01-16', time: '00:52', unit: 'hh:mm', notes: '' },
+      { id: 'bm9', name: 'Benchmark DT', desc: '12 Deadlift / 9 Hang Clean / 6 Push Jerk', date: '2026-01-27', time: '13:18', unit: 'mm:ss', notes: '60 kg' }
+    ];
+
+    const now = new Date();
+    const CUR_Y = now.getFullYear();
+    const CUR_M = now.getMonth();
+    const CUR_D = now.getDate();
+
+    const $ = id => document.getElementById(id);
+    const daysInMonth = (y, m) => new Date(y, m + 1, 0).getDate();
+    const daysInYear = y => ((y % 4 === 0 && y % 100 !== 0) || y % 400 === 0) ? 366 : 365;
+    const sportById = id => {
+      const norm = id === '1' ? 'b' : id;
+      return SPORTS.find(s => s.id === norm) || SPORTS[0];
+    };
+    const fmtDateBR = iso => {
+      if (!iso) return '—';
+      const [y, m, d] = iso.split('-');
+      return `${d}/${m}/${y}`;
+    };
+    const fmtNum = (n, dec = 1) => {
+      const r = Number(n);
+      if (Number.isInteger(r)) return String(r);
+      return r.toFixed(dec).replace('.', ',');
+    };
+    const esc = s => String(s ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+
+    function createEmptyMonths(y) {
+      return MONTHS.map((_, m) => '0'.repeat(daysInMonth(y, m)));
+    }
+
+    function hamiltonGoals(year, annualGoal) {
+      const totalDays = daysInYear(year);
+      const exact = MONTHS.map((_, m) => (annualGoal * daysInMonth(year, m)) / totalDays);
+      const base = exact.map(Math.floor);
+      const rem = annualGoal - base.reduce((a, b) => a + b, 0);
+      const order = exact
+        .map((val, idx) => ({ idx, r: val - Math.floor(val), d: daysInMonth(year, idx) }))
+        .sort((a, b) => (b.r - a.r) || (b.d - a.d) || (a.idx - b.idx));
+      for (let i = 0; i < rem; i++) base[order[i % order.length].idx]++;
+      return base;
+    }
+
+    function getEaster(year) {
+      const a = year % 19, b = Math.floor(year / 100), c = year % 100;
+      const d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
+      const g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
+      const i = Math.floor(c / 4), k = c % 4;
+      const l = (32 + 2 * e + 2 * i - h - k) % 7;
+      const m = Math.floor((a + 11 * h + 22 * l) / 451);
+      return new Date(year, Math.floor((h + l - 7 * m + 114) / 31) - 1, ((h + l - 7 * m + 114) % 31) + 1);
+    }
+
+    function addDays(dt, offset) {
+      const d = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate());
+      d.setDate(d.getDate() + offset);
+      return d;
+    }
+
+    function getHolidays(year) {
+      const map = {
+        '0-1': { name: 'Confraternização Universal', optional: false },
+        '3-21': { name: 'Tiradentes', optional: false },
+        '4-1': { name: 'Dia do Trabalho', optional: false },
+        '8-7': { name: 'Independência', optional: false },
+        '9-12': { name: 'Nossa Senhora Aparecida', optional: false },
+        '10-2': { name: 'Finados', optional: false },
+        '10-15': { name: 'Proclamação da República', optional: false },
+        '10-20': { name: 'Consciência Negra', optional: false },
+        '11-25': { name: 'Natal', optional: false }
+      };
+      const easter = getEaster(year);
+      const add = (off, name, optional) => {
+        const dt = addDays(easter, off);
+        map[`${dt.getMonth()}-${dt.getDate()}`] = { name, optional };
+      };
+      add(-2, 'Sexta-feira Santa', false);
+      add(-48, 'Carnaval (segunda)', true);
+      add(-47, 'Carnaval (terça)', true);
+      add(-46, 'Quarta de Cinzas', true);
+      add(60, 'Corpus Christi', true);
+      return map;
+    }
+
+    function parseBenchToSec(time, unit) {
+      const parts = String(time || '').trim().split(':').map(Number);
+      if (parts.some(isNaN) || parts.length < 2) return null;
+      if (unit === 'hh:mm:ss') {
+        if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+        return parts[0] * 60 + parts[1];
+      }
+      if (unit === 'hh:mm') {
+        if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+        return parts[0] * 60 + parts[1];
+      }
+      if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+      return parts[0] * 60 + parts[1];
+    }
+
+    function fmtDelta(sec) {
+      const s = Math.abs(Math.round(sec));
+      const p = n => String(n).padStart(2, '0');
+      const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
+      const str = h > 0 ? `${p(h)}:${p(m)}:${p(r)}` : `${p(m)}:${p(r)}`;
+      return (sec <= 0 ? '−' : '+') + str;
+    }
+
+    function getSeedState() {
+      return {
+        version: 2,
+        theme: 'dark',
+        selectedSport: 'b',
+        showOptionalHolidays: false,
+        lockPast: false,
+        lastBackup: null,
+        profile: { name: '', age: '', weights: {} },
+        years: {
+          2025: { goal: 235, customGoals: null, months: RAW_2025.map(s => s.replace(/1/g, 'b')) },
+          2026: { goal: 235, customGoals: null, months: RAW_2026.map(s => s.replace(/1/g, 'b')) }
+        },
+        prs: SEED_PRS.map(x => ({ ...x })),
+        benchmarks: SEED_BENCHMARKS.map(x => ({ ...x })),
+        carga: {
+          prId: '',
+          baseKg: 140,
+          useEpley: false,
+          unit: 'kg',
+          round: 1,
+          barKg: 20,
+          selectedPct: 100,
+          plateMode: 'auto',
+          maxPlateKg: 25,
+          manualPlates: []
+        }
+      };
+    }
+
+    function normalizeState(raw) {
+      const seed = getSeedState();
+      const s = { ...seed, ...raw };
+      s.years = s.years || seed.years;
+      Object.keys(s.years).forEach(y => {
+        const yearNum = Number(y);
+        const yd = s.years[y] || {};
+        const months = Array.isArray(yd.months) ? yd.months : createEmptyMonths(yearNum);
+        yd.months = MONTHS.map((_, m) => {
+          const dim = daysInMonth(yearNum, m);
+          const str = String(months[m] || '').replace(/1/g, 'b');
+          return str.length >= dim ? str.slice(0, dim) : str.padEnd(dim, '0');
+        });
+        yd.goal = Number(yd.goal) || 235;
+        yd.customGoals = Array.isArray(yd.customGoals) && yd.customGoals.length === 12 ? yd.customGoals : null;
+        s.years[y] = yd;
+      });
+      if (!s.selectedSport || s.selectedSport === '1') s.selectedSport = 'b';
+      s.profile = { ...seed.profile, ...(s.profile || {}) };
+      s.profile.weights = s.profile.weights || {};
+      s.carga = { ...seed.carga, ...(s.carga || {}) };
+      if (!Array.isArray(s.carga.manualPlates)) s.carga.manualPlates = [];
+      if (s.carga.plateMode !== 'manual') s.carga.plateMode = 'auto';
+      if (![25, 20, 15, 10, 5].includes(Number(s.carga.maxPlateKg))) s.carga.maxPlateKg = 25;
+      else s.carga.maxPlateKg = Number(s.carga.maxPlateKg);
+      if (!Array.isArray(s.prs)) s.prs = seed.prs;
+      if (!Array.isArray(s.benchmarks)) s.benchmarks = seed.benchmarks;
+      return s;
+    }
+
+    let storageAvailable = true;
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return normalizeState(JSON.parse(raw));
+      } catch (e) {
+        storageAvailable = false;
+      }
+      return getSeedState();
+    }
+
+    let state = loadState();
+    function autoRolloverCurrentYear() {
+      const hadCurrentYear = Boolean(state.years && state.years[CUR_Y]);
+      if (!hadCurrentYear) {
+        ensureYear(CUR_Y);
+        saveState();
+      }
+      return hadCurrentYear;
+    }
+
+    const existedBeforeRollover = autoRolloverCurrentYear();
+    let curYear = state.years[CUR_Y] ? CUR_Y : 2026;
+    let curMonth = CUR_M;
+    let curTab = 'mes';
+    let toastTimer = null;
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        storageAvailable = true;
+      } catch (e) {
+        storageAvailable = false;
+      }
+      renderFooter();
+    }
+
+    function ensureYear(y) {
+      if (!state.years[y]) state.years[y] = { goal: 235, customGoals: null, months: createEmptyMonths(y) };
+      return state.years[y];
+    }
+
+    function getYearGoals(y) {
+      const yd = ensureYear(y);
+      if (Array.isArray(yd.customGoals) && yd.customGoals.length === 12) return yd.customGoals;
+      return hamiltonGoals(y, yd.goal);
+    }
+
+    const isYearLocked = y => y < CUR_Y;
+
+    function isMonthLocked(y, m) {
+      return y < CUR_Y || (y === CUR_Y && m < CUR_M);
+    }
+
+    function showToast(msg, actions = []) {
+      $('toast-msg').textContent = msg;
+      const box = $('toast-actions');
+      box.innerHTML = '';
+      actions.forEach(a => {
+        const b = document.createElement('button');
+        b.textContent = a.label;
+        b.onclick = () => { a.onClick(); hideToast(); };
+        box.appendChild(b);
+      });
+      $('toast').classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(hideToast, actions.length ? 4500 : 2500);
+    }
+    function hideToast() { $('toast').classList.add('hidden'); }
+
+    function openModal(html, onBind) {
+      $('modal-box').innerHTML = html;
+      $('modal-backdrop').classList.remove('hidden');
+      if (onBind) onBind($('modal-box'));
+    }
+    function closeModal() {
+      $('modal-backdrop').classList.add('hidden');
+      $('modal-box').innerHTML = '';
+    }
+    $('modal-backdrop').addEventListener('click', e => { if (e.target === $('modal-backdrop')) closeModal(); });
+
+    function setDayValue(y, m, dIdx, val) {
+      const yd = ensureYear(y);
+      const s = yd.months[m];
+      yd.months[m] = s.slice(0, dIdx) + val + s.slice(dIdx + 1);
+      saveState();
+      render();
+    }
+
+    function toggleDay(y, m, dIdx) {
+      if (isYearLocked(y)) { showToast('Ano encerrado: não pode mais ser editado.'); return; }
+      if (isMonthLocked(y, m)) { showToast('Mês encerrado (não pode ser editado).'); return; }
+      const yd = ensureYear(y);
+      const prev = yd.months[m][dIdx] || '0';
+      const target = state.selectedSport;
+      if (prev === '0') {
+        setDayValue(y, m, dIdx, target);
+        showToast(`Marcado: ${sportById(target).name}`);
+      } else if (prev === target) {
+        setDayValue(y, m, dIdx, '0');
+        showToast('Desmarcado', [{ label: 'Desfazer', onClick: () => setDayValue(y, m, dIdx, prev) }]);
+      } else {
+        setDayValue(y, m, dIdx, target);
+        showToast(`Trocado para ${sportById(target).name}`, [
+          { label: 'Desmarcar', onClick: () => setDayValue(y, m, dIdx, '0') },
+          { label: 'Desfazer', onClick: () => setDayValue(y, m, dIdx, prev) }
+        ]);
+      }
+    }
+
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', state.theme === 'light' ? 'light' : 'dark');
+    }
+
+    function renderFooter() {
+      const b = state.lastBackup ? `Backup: ${new Date(state.lastBackup).toLocaleDateString('pt-BR')}` : 'Backup pendente';
+      const st = storageAvailable ? 'Salvo neste aparelho' : 'Armazenamento bloqueado (sessão temporária)';
+      $('footer-status').textContent = `${st} · ${b}`;
+    }
+
+    function renderHeader() {
+      const dateStr = now.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+      $('hdr-date').textContent = dateStr;
+
+      const yearSet = new Set(Object.keys(state.years).map(Number));
+      yearSet.add(CUR_Y);
+      yearSet.add(curYear);
+      const yearsSorted = [...yearSet].sort((a, b) => a - b);
+      const selYear = $('sel-year');
+      selYear.innerHTML = yearsSorted.map(y => `<option value="${y}">${y}</option>`).join('');
+      selYear.value = String(curYear);
+
+      $('chk-dark-mode').checked = state.theme !== 'light';
+      $('chk-optional-hol').checked = !!state.showOptionalHolidays;
+      const editGoalBtn = $('act-edit-goal');
+      if (editGoalBtn) {
+        const locked = isYearLocked(curYear);
+        editGoalBtn.disabled = locked;
+        editGoalBtn.title = locked ? 'Ano encerrado: metas bloqueadas.' : 'Editar meta anual e mensais';
+      }
+    }
+
+    function renderMes() {
+      const yd = ensureYear(curYear);
+      const goals = getYearGoals(curYear);
+      const annualGoal = goals.reduce((a, b) => a + b, 0);
+      const counts = yd.months.map((s, m) => s.slice(0, daysInMonth(curYear, m)).replace(/0/g, '').length);
+      const totalDone = counts.reduce((a, b) => a + b, 0);
+      const mDone = counts[curMonth];
+      const mGoal = goals[curMonth];
+
+      const sel = $('sel-sport');
+      sel.innerHTML = SPORTS.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+      sel.value = state.selectedSport;
+
+      const isCurYear = curYear === CUR_Y;
+      $('checkin-bar').classList.toggle('hidden', !isCurYear);
+      if (isCurYear) {
+        const tv = ensureYear(CUR_Y).months[CUR_M][CUR_D - 1];
+        const btn = $('btn-checkin-today');
+        if (tv !== '0') {
+          btn.textContent = `Desfazer (${sportById(tv).name})`;
+          btn.className = 'ok';
+        } else {
+          btn.textContent = `✓ Check-in (${sportById(state.selectedSport).name})`;
+          btn.className = 'primary';
+        }
+      }
+
+      $('sum-meta').textContent = `${totalDone}/${annualGoal}`;
+      $('sum-rem-month').textContent = `${mDone}/${mGoal}`;
+      const barPct = annualGoal ? Math.min(100, (totalDone / annualGoal) * 100) : 0;
+      $('sum-bar').style.width = `${barPct}%`;
+      $('sum-bar').className = 'progress-fill' + (totalDone >= annualGoal ? ' done' : '');
+
+      $('month-title').textContent = `${MONTHS[curMonth]} ${curYear}`;
+      $('btn-prev-month').disabled = curMonth === 0;
+      $('btn-next-month').disabled = curMonth === 11;
+
+      const chips = $('month-chips');
+      chips.innerHTML = '';
+      MONTHS_SHORT.forEach((ms, i) => {
+        const b = document.createElement('button');
+        b.className = 'month-chip' + (i === curMonth ? ' active' : '');
+        b.textContent = ms;
+        b.onclick = () => { curMonth = i; render(); };
+        chips.appendChild(b);
+      });
+
+      $('month-big').textContent = `${mDone} de ${mGoal}`;
+      $('month-pct').textContent = `${mGoal ? Math.round((mDone / mGoal) * 100) : 0}%`;
+      const badge = $('month-badge');
+      if (mDone >= mGoal) {
+        badge.className = 'badge ok';
+        badge.textContent = mDone === mGoal ? 'Meta batida!' : `Batida (+${mDone - mGoal})`;
+      } else {
+        badge.className = 'badge warn';
+        badge.textContent = `Faltam ${mGoal - mDone}`;
+      }
+      $('month-bar').style.width = `${Math.min(100, mGoal ? (mDone / mGoal) * 100 : 0)}%`;
+      $('month-bar').className = 'progress-fill' + (mDone >= mGoal ? ' done' : '');
+
+      const grid = $('cal-grid');
+      grid.innerHTML = '';
+      DOW.forEach(d => {
+        const el = document.createElement('div');
+        el.className = 'cal-dow';
+        el.textContent = d;
+        grid.appendChild(el);
+      });
+
+      const firstDow = (new Date(curYear, curMonth, 1).getDay() + 6) % 7;
+      for (let i = 0; i < firstDow; i++) {
+        const e = document.createElement('div');
+        e.className = 'cal-empty';
+        grid.appendChild(e);
+      }
+
+      const hols = getHolidays(curYear);
+      const holList = [];
+      const used = new Set();
+      const dm = daysInMonth(curYear, curMonth);
+      for (let d = 0; d < dm; d++) {
+        const dayNum = d + 1;
+        const val = yd.months[curMonth][d] || '0';
+        const btn = document.createElement('button');
+        btn.className = 'cal-day';
+        btn.textContent = dayNum;
+        if (val !== '0') {
+          const sp = sportById(val);
+          btn.classList.add('marked');
+          btn.style.background = sp.color;
+          btn.title = sp.name;
+          used.add(sp.id);
+        }
+        const h = hols[`${curMonth}-${dayNum}`];
+        if (h && (!h.optional || state.showOptionalHolidays)) {
+          btn.classList.add(h.optional ? 'optional' : 'holiday');
+          btn.title = (btn.title ? btn.title + ' · ' : '') + h.name;
+          holList.push(`${dayNum}: ${h.name}${h.optional ? ' (fac.)' : ''}`);
+        }
+        if (curYear === CUR_Y && curMonth === CUR_M && dayNum === CUR_D) btn.classList.add('today');
+        if (isMonthLocked(curYear, curMonth)) btn.disabled = true;
+        btn.onclick = () => toggleDay(curYear, curMonth, d);
+        grid.appendChild(btn);
+      }
+
+      $('cal-legend').innerHTML = [...used].map(id => {
+        const sp = sportById(id);
+        return `<span class="legend-item"><i class="swatch" style="background:${sp.color}"></i>${sp.name}</span>`;
+      }).join('')
+        + `<span class="legend-item"><i class="swatch hol"></i>Feriado</span>`
+        + (state.showOptionalHolidays ? `<span class="legend-item"><i class="swatch opt"></i>Facultativo</span>` : '');
+
+      $('cal-holidays').textContent = holList.length ? `Feriados: ${holList.join(' · ')}.` : '';
+      $('cal-hint').textContent = isYearLocked(curYear)
+        ? 'Ano encerrado: apenas consulta. Não pode mais ser editado.'
+        : (isMonthLocked(curYear, curMonth)
+          ? 'Mês encerrado — apenas consulta (não pode ser editado).'
+          : 'Toque em um dia para marcar, trocar a modalidade ou desmarcar.');
+    }
+
+    function renderRelatorio() {
+      $('rel-year-lbl').textContent = curYear;
+      const btnEditGoalsRel = $('btn-edit-goals-rel');
+      if (btnEditGoalsRel) {
+        const locked = isYearLocked(curYear);
+        btnEditGoalsRel.disabled = locked;
+        btnEditGoalsRel.textContent = locked ? 'Ano encerrado' : 'Editar metas';
+        btnEditGoalsRel.title = locked ? 'Ano encerrado: as metas não podem mais ser alteradas.' : 'Editar metas mensais e anual';
+      }
+      const yd = ensureYear(curYear);
+      const goals = getYearGoals(curYear);
+      const sumGoals = goals.reduce((a, b) => a + b, 0);
+      const counts = yd.months.map((s, m) => s.slice(0, daysInMonth(curYear, m)).replace(/0/g, '').length);
+      const totalDone = counts.reduce((a, b) => a + b, 0);
+      const totalDays = daysInYear(curYear);
+      const elapsedDays = curYear === CUR_Y
+        ? Math.min(totalDays, Math.floor((Date.UTC(CUR_Y, CUR_M, CUR_D) - Date.UTC(curYear, 0, 1)) / 86400000) + 1)
+        : (curYear < CUR_Y ? totalDays : 0);
+
+      const allStr = yd.months.map((s, m) => s.slice(0, daysInMonth(curYear, m))).join('');
+      const maxStreak = Math.max(0, ...allStr.split('0').map(x => x.length));
+      const monthsHit = counts.filter((v, i) => v >= goals[i]).length;
+      const goalPct = yd.goal ? (totalDone / yd.goal) * 100 : 0;
+      const yearPct = elapsedDays ? (totalDone / elapsedDays) * 100 : 0;
+      const balance = totalDone - sumGoals;
+
+      $('rel-kpis').innerHTML = `
+        <div class="kpi-card"><span class="k-lbl">Treinos / Meta</span><span class="k-val">${totalDone} / ${yd.goal}</span></div>
+        <div class="kpi-card"><span class="k-lbl">% da Meta</span><span class="k-val">${goalPct.toFixed(2).replace('.', ',')}%</span></div>
+        <div class="kpi-card"><span class="k-lbl">Saldo</span><span class="k-val ${balance >= 0 ? 'pos' : 'neg'}">${balance > 0 ? '+' : ''}${balance}</span></div>
+        <div class="kpi-card"><span class="k-lbl">Aproveitamento no ano</span><span class="k-val">${yearPct.toFixed(2).replace('.', ',')}%</span></div>
+        <div class="kpi-card"><span class="k-lbl">Maior sequência</span><span class="k-val">${maxStreak} d</span></div>
+        <div class="kpi-card"><span class="k-lbl">Meses batidos</span><span class="k-val">${monthsHit} de 12</span></div>
+      `;
+
+      const maxVal = Math.max(...counts, ...goals, 22);
+      const W = 540, H = 175, padL = 26, padB = 26, padT = 16;
+      const chartW = W - padL - 10, chartH = H - padT - padB;
+      const step = chartW / 12, barW = Math.max(14, step * 0.56);
+
+      let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">`;
+      [0, Math.round(maxVal / 2), maxVal].forEach(v => {
+        const y = padT + chartH - (v / maxVal) * chartH;
+        svg += `<line x1="${padL}" y1="${y}" x2="${W - 6}" y2="${y}" stroke="var(--line)" stroke-width="1"/>`;
+        svg += `<text x="${padL - 5}" y="${y + 4}" text-anchor="end" font-size="10" fill="var(--mut)">${v}</text>`;
+      });
+      counts.forEach((v, i) => {
+        const x = padL + i * step + (step - barW) / 2;
+        const bh = (v / maxVal) * chartH;
+        const y = padT + chartH - bh;
+        const gy = padT + chartH - (goals[i] / maxVal) * chartH;
+        const hit = v >= goals[i];
+        svg += `<g style="cursor:pointer" data-bar-m="${i}">`;
+        svg += `<rect x="${x}" y="${y}" width="${barW}" height="${bh}" rx="4" fill="${hit ? 'var(--ok)' : 'var(--accent)'}"/>`;
+        svg += `<line x1="${x - 3}" y1="${gy}" x2="${x + barW + 3}" y2="${gy}" stroke="var(--fg)" stroke-width="2" stroke-linecap="round"/>`;
+        svg += `<text x="${x + barW / 2}" y="${Math.max(11, y - 4)}" text-anchor="middle" font-size="10" font-weight="700" fill="var(--fg)">${v}</text>`;
+        svg += `<text x="${x + barW / 2}" y="${H - 8}" text-anchor="middle" font-size="10" fill="var(--mut)">${MONTHS_SHORT[i]}</text>`;
+        svg += `</g>`;
+      });
+      svg += `</svg>`;
+      $('rel-chart').innerHTML = svg;
+      $('rel-chart').querySelectorAll('[data-bar-m]').forEach(g => {
+        g.onclick = () => { curMonth = Number(g.getAttribute('data-bar-m')); setTab('mes'); };
+      });
+
+      let rows = '<tr><th>Mês</th><th>Dias</th><th>Treinos</th><th>Meta</th><th>Saldo</th><th>%</th></tr>';
+      counts.forEach((v, m) => {
+        const g = goals[m], d = daysInMonth(curYear, m), diff = v - g;
+        rows += `<tr>
+          <td><strong>${MONTHS_SHORT[m]}</strong></td>
+          <td class="muted">${d}</td>
+          <td><strong>${v}</strong></td>
+          <td>${g}</td>
+          <td class="${diff >= 0 ? 'pos' : 'neg'}">${diff > 0 ? '+' : ''}${diff}</td>
+          <td>${g ? Math.round((v / g) * 100) : 0}%</td>
+        </tr>`;
+      });
+      rows += `<tr class="total-row">
+        <td>Total</td><td>${totalDays}</td><td>${totalDone}</td>
+        <td class="${sumGoals === yd.goal ? 'pos' : 'neg'}">${sumGoals}</td>
+        <td class="${balance >= 0 ? 'pos' : 'neg'}">${balance > 0 ? '+' : ''}${balance}</td>
+        <td>${sumGoals ? Math.round((totalDone / sumGoals) * 100) : 0}%</td>
+      </tr>`;
+      $('rel-table').innerHTML = rows;
+
+      $('rel-sum-alert').innerHTML = sumGoals !== yd.goal
+        ? `<span class="badge warn">Soma manual (${sumGoals}) ≠ meta anual (${yd.goal})</span>`
+        : `<span class="badge ok">Metas mensais somam exatamente ${sumGoals} dias</span>`;
+
+      const availYears = Object.keys(state.years).map(Number).filter(y => y !== curYear).sort((a, b) => a - b);
+      const otherY = availYears.length
+        ? availYears.reduce((best, y) => Math.abs(y - curYear) < Math.abs(best - curYear) ? y : best, availYears[0])
+        : null;
+      if (otherY !== null && state.years[otherY]) {
+        const oDone = state.years[otherY].months.reduce((s, str, m) => s + str.slice(0, daysInMonth(otherY, m)).replace(/0/g, '').length, 0);
+        const diff = totalDone - oDone;
+        $('rel-compare').innerHTML = `
+          <strong style="display:block;margin-bottom:6px;">Comparativo: ${curYear} vs ${otherY}</strong>
+          <div class="row">
+            <div><div class="muted">${otherY}</div><div class="num" style="font-size:26px;">${oDone}</div></div>
+            <div><div class="muted">${curYear}</div><div class="num" style="font-size:26px;">${totalDone}</div></div>
+            <div><div class="muted">Diferença</div><div class="num ${diff >= 0 ? 'pos' : 'neg'}" style="font-size:26px;">${diff > 0 ? '+' : ''}${diff}</div></div>
+          </div>`;
+      } else {
+        $('rel-compare').innerHTML = `<strong>Comparativo</strong><div class="muted">Sem outro ano para comparar.</div>`;
+      }
+
+      const totalBySp = {};
+      [...allStr].forEach(c => { if (c !== '0') { const id = c === '1' ? 'b' : c; totalBySp[id] = (totalBySp[id] || 0) + 1; } });
+      const spArr = Object.entries(totalBySp).sort((a, b) => b[1] - a[1]);
+      $('rel-sports').innerHTML = `<strong style="display:block;margin-bottom:8px;">Por modalidade</strong>` + (
+        spArr.length
+          ? spArr.map(([id, cnt]) => {
+            const sp = sportById(id);
+            const pct = totalDone ? (cnt / totalDone) * 100 : 0;
+            return `<div class="bar-row"><span>${sp.name}</span><div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${sp.color}"></div></div><strong style="text-align:right;">${cnt} d</strong></div>`;
+          }).join('')
+          : `<div class="muted">Nenhum treino registrado.</div>`
+      );
+
+      const wKeys = Object.keys(state.profile.weights).sort();
+      if (!wKeys.length) {
+        $('rel-weight').innerHTML = `<strong style="display:block;margin-bottom:4px;">Evolução de peso</strong><div class="muted">Registre seu peso no menu (⋮) → Perfil e peso.</div>`;
+      } else {
+        const vals = wKeys.map(k => Number(state.profile.weights[k]));
+        const minW = Math.min(...vals), maxW = Math.max(...vals), lastW = vals[vals.length - 1], diffW = lastW - vals[0];
+        let wSvg = '';
+        if (vals.length > 1) {
+          const pts = vals.map((v, i) => `${(i / (vals.length - 1)) * 280 + 10},${70 - ((v - minW) / (maxW - minW || 1)) * 52}`).join(' ');
+          wSvg = `<svg viewBox="0 0 300 84" style="width:100%;height:84px;margin-top:6px;"><polyline fill="none" stroke="var(--info)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${pts}"/></svg>`;
+        }
+        $('rel-weight').innerHTML = `
+          <strong style="display:block;margin-bottom:4px;">Evolução de peso${state.profile.age ? ` · ${esc(state.profile.age)} anos` : ''}</strong>
+          <div class="row">
+            <div><span class="muted">Atual</span><div class="num" style="font-size:24px;">${fmtNum(lastW)} kg</div></div>
+            <div><span class="muted">Variação</span><div class="${diffW <= 0 ? 'pos' : 'neg'}" style="font-weight:700;">${diffW > 0 ? '+' : ''}${fmtNum(diffW)} kg</div></div>
+          </div>${wSvg}`;
+      }
+    }
+
+    function renderPRs() {
+      const q = $('pr-search').value.trim().toLowerCase();
+      const sort = $('pr-sort').value;
+      let list = state.prs.filter(p => p.exercise.toLowerCase().includes(q));
+      if (sort === 'az') list.sort((a, b) => a.exercise.localeCompare(b.exercise, 'pt-BR'));
+      if (sort === 'weight') list.sort((a, b) => b.weight - a.weight);
+      if (sort === 'date') list.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+      const box = $('pr-list');
+      box.innerHTML = list.length ? list.map(p => `
+        <div class="pr-item">
+          <div style="min-width:0;flex:1;">
+            <strong style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(p.exercise)}</strong>
+            <div class="row-wrap" style="gap:6px;margin-top:3px;">
+              <span class="badge info">${p.reps} ${p.reps > 1 ? 'reps' : 'rep'}</span>
+              <span class="muted">${fmtDateBR(p.date)}</span>
+              ${p.notes ? `<span class="muted">· ${esc(p.notes)}</span>` : ''}
+            </div>
+          </div>
+          <div class="row" style="gap:5px;flex-shrink:0;">
+            <span class="pr-weight">${fmtNum(p.weight)} kg</span>
+            <button type="button" class="mini soft" data-calc-pr="${esc(p.id)}" title="Calcular % na aba Carga" style="color:var(--info);font-weight:800;">%</button>
+            <button type="button" class="icon-btn ghost" data-edit-pr="${esc(p.id)}" title="Editar" style="width:34px;min-height:34px;">✎</button>
+          </div>
+        </div>
+      `).join('') : `<div class="muted">Nenhum PR encontrado.</div>`;
+
+      box.querySelectorAll('[data-calc-pr]').forEach(btn => {
+        btn.onclick = () => {
+          const pr = state.prs.find(x => x.id === btn.getAttribute('data-calc-pr'));
+          if (!pr) return;
+          state.carga.prId = pr.id;
+          state.carga.baseKg = pr.weight;
+          state.carga.useEpley = false;
+          state.carga.selectedPct = 100;
+          saveState();
+          setTab('carga');
+        };
+      });
+      box.querySelectorAll('[data-edit-pr]').forEach(btn => {
+        btn.onclick = () => openPrModal(state.prs.find(x => x.id === btn.getAttribute('data-edit-pr')));
+      });
+    }
+
+    function getEffectiveBaseKg() {
+      const pr = state.prs.find(x => x.id === state.carga.prId);
+      if (pr && state.carga.useEpley && pr.reps > 1) return pr.weight * (1 + pr.reps / 30);
+      return Number(state.carga.baseKg) || 0;
+    }
+    function applyRound(valKg, step) {
+      if (!step || step <= 0) return valKg;
+      return Math.round(valKg / step) * step;
+    }
+    function fmtWeight(kg) {
+      const isLb = state.carga.unit === 'lb';
+      const v = isLb ? kg * KG_TO_LB : kg;
+      return `${fmtNum(v, state.carga.round === 0 ? 1 : (Number.isInteger(v) ? 0 : 1))} ${state.carga.unit}`;
+    }
+    function intensityColor(pct) {
+      if (pct >= 90) return '#ef4444';
+      if (pct >= 75) return '#f97316';
+      if (pct >= 60) return '#f59e0b';
+      if (pct >= 40) return '#3b82f6';
+      return '#22c55e';
+    }
+    function calcPlatesPerSide(targetKg, barKg, maxPlateKg = 25) {
+      const sideKg = Math.max(0, (targetKg - barKg) / 2);
+      let rem = sideKg;
+      const used = [];
+      PLATES_KG.filter(p => p <= maxPlateKg).forEach(p => {
+        while (rem >= p - 0.001) { used.push(p); rem -= p; }
+      });
+      return { used, sideKg, diff: rem * 2 };
+    }
+    function plateClass(p) {
+      if (p === 2.5) return 'p-250';
+      if (p === 2) return 'p-2';
+      if (p === 1.25) return 'p-125';
+      if (p === 1) return 'p-1';
+      return `p-${p}`;
+    }
+    function plateHeight(p) {
+      const h = { 25: 66, 20: 66, 15: 60, 10: 54, 5: 42, 2.5: 34, 2: 31, 1.25: 28, 1: 25 };
+      return h[p] || 40;
+    }
+    function fmtPlateLabel(p) {
+      if (p === 2) return '2,0';
+      if (p === 1) return '1,0';
+      return fmtNum(p, p === 1.25 ? 2 : 1);
+    }
+
+    function renderCarga() {
+      const c = state.carga;
+      const isLb = c.unit === 'lb';
+      const unitFactor = isLb ? KG_TO_LB : 1;
+      const sel = $('carga-pr-select');
+      const sortedPrs = [...state.prs].sort((a, b) => a.exercise.localeCompare(b.exercise, 'pt-BR'));
+      sel.innerHTML = `<option value="">— Carga livre / manual —</option>` + sortedPrs.map(p =>
+        `<option value="${esc(p.id)}">${esc(p.exercise)} — ${fmtNum(p.weight)} kg (${p.reps} ${p.reps > 1 ? 'reps' : 'rep'})</option>`
+      ).join('');
+      sel.value = c.prId || '';
+
+      $('unit-kg').classList.toggle('active', c.unit === 'kg');
+      $('unit-lb').classList.toggle('active', c.unit === 'lb');
+      $('carga-unit-lbl').textContent = c.unit;
+      $('btn-quick-100').textContent = isLb ? fmtNum(100 * KG_TO_LB, 0) : '100';
+      $('btn-quick-140').textContent = isLb ? fmtNum(140 * KG_TO_LB, 0) : '140';
+      $('carga-round').value = String(c.round);
+      $('carga-bar').value = String(c.barKg);
+
+      const pr = state.prs.find(x => x.id === c.prId);
+      const showEpley = !!(pr && pr.reps > 1);
+      $('carga-epley-wrap').classList.toggle('hidden', !showEpley);
+
+      const effKg = getEffectiveBaseKg();
+      if (pr) {
+        $('carga-pr-info').textContent = `${pr.exercise} · ${pr.reps} ${pr.reps > 1 ? 'reps' : 'rep'} em ${fmtDateBR(pr.date)}`;
+        if (showEpley) {
+          const epley1rm = pr.weight * (1 + pr.reps / 30);
+          $('mode-reg').classList.toggle('active', !c.useEpley);
+          $('mode-1rm').classList.toggle('active', !!c.useEpley);
+          $('carga-epley-note').textContent = c.useEpley
+            ? `1RM estimado (Epley): ${fmtWeight(epley1rm)}`
+            : `Usando peso registrado: ${fmtWeight(pr.weight)}`;
+        }
+      } else {
+        $('carga-pr-info').textContent = `Carga livre: ${fmtWeight(effKg)}`;
+      }
+
+      const displayInput = c.unit === 'lb' ? Number((effKg * KG_TO_LB).toFixed(1)) : Number(effKg.toFixed(1));
+      if (document.activeElement !== $('carga-base-input')) $('carga-base-input').value = displayInput;
+
+      const cp = Number($('carga-custom-pct').value);
+      $('carga-custom-out').textContent = (cp > 0 && effKg > 0) ? fmtWeight(applyRound((effKg * cp) / 100, c.round)) : '—';
+
+      const listEl = $('carga-pct-list');
+      listEl.innerHTML = PCTS.map(pct => {
+        const totalKg = applyRound((effKg * pct) / 100, c.round);
+        const sideKg = Math.max(0, (totalKg - c.barKg) / 2);
+        const sideDisp = sideKg * unitFactor;
+        const col = intensityColor(pct);
+        return `
+          <div class="pct-row ${c.selectedPct === pct ? 'active' : ''}" data-sel-pct="${pct}">
+            <span class="p-pct" style="color:${col};">${pct}%</span>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${col};"></div></div>
+            <span class="p-tot">${fmtWeight(totalKg)}</span>
+            <span class="p-side">${fmtNum(sideDisp)} ${c.unit}/lado</span>
+          </div>`;
+      }).join('');
+
+      listEl.querySelectorAll('[data-sel-pct]').forEach(row => {
+        row.onclick = () => {
+          c.selectedPct = Number(row.getAttribute('data-sel-pct'));
+          c.plateMode = 'auto';
+          saveState();
+          renderCarga();
+        };
+      });
+
+      const isManual = c.plateMode === 'manual';
+      $('plate-mode-auto').classList.toggle('active', !isManual);
+      $('plate-mode-manual').classList.toggle('active', isManual);
+      $('plate-auto-controls').classList.toggle('hidden', isManual);
+      $('plate-manual-controls').classList.toggle('hidden', !isManual);
+      $('carga-max-plate').value = String(c.maxPlateKg || 25);
+
+      let used = [];
+      let sideKg = 0;
+      let targetKg = 0;
+      let diffKg = 0;
+
+      if (isManual) {
+        used = Array.isArray(c.manualPlates) ? c.manualPlates : [];
+        sideKg = used.reduce((sum, p) => sum + Number(p || 0), 0);
+        targetKg = c.barKg + sideKg * 2;
+
+        const picker = $('plate-picker');
+        picker.innerHTML = PLATES_KG.map(p =>
+          `<button type="button" class="plate-pick-btn ${plateClass(p)}" data-add-plate="${p}">+${fmtPlateLabel(p)} kg</button>`
+        ).join('');
+        picker.querySelectorAll('[data-add-plate]').forEach(btn => {
+          btn.onclick = () => {
+            c.manualPlates.push(Number(btn.getAttribute('data-add-plate')));
+            saveState();
+            renderCarga();
+          };
+        });
+        $('btn-plate-undo').disabled = used.length === 0;
+        $('btn-plate-clear').disabled = used.length === 0;
+
+        const pctOfBase = effKg > 0 ? Math.round((targetKg / effKg) * 100) : null;
+        $('plate-target-badge').textContent = pctOfBase !== null
+          ? `${pctOfBase}% · ${fmtWeight(targetKg)}`
+          : fmtWeight(targetKg);
+      } else {
+        targetKg = applyRound((effKg * c.selectedPct) / 100, c.round);
+        const res = calcPlatesPerSide(targetKg, c.barKg, c.maxPlateKg || 25);
+        used = res.used;
+        sideKg = res.sideKg;
+        diffKg = res.diff;
+        $('plate-target-badge').textContent = `${c.selectedPct}% · ${fmtWeight(targetKg)}`;
+      }
+
+      const barDisp = fmtNum(c.barKg * unitFactor);
+      const sideDisp = fmtNum(sideKg * unitFactor);
+      $('plate-subtitle').textContent = `Barra ${barDisp} ${c.unit} + ${sideDisp} ${c.unit} por lado`;
+
+      const leftPlates = [...used].reverse().map(p => `<div class="plate-bar ${plateClass(p)}" style="height:${plateHeight(p)}px">${fmtPlateLabel(p)}</div>`).join('');
+      const rightPlates = used.map(p => `<div class="plate-bar ${plateClass(p)}" style="height:${plateHeight(p)}px">${fmtPlateLabel(p)}</div>`).join('');
+      $('barbell-visual').innerHTML = `${leftPlates}<div class="barbell-collar"></div><div class="barbell-shaft"></div><div class="barbell-collar"></div>${rightPlates}`;
+
+      const chipsEl = $('plate-chips');
+      chipsEl.innerHTML = used.length
+        ? used.map((p, idx) =>
+          `<span class="plate-chip ${plateClass(p)}${isManual ? ' removable' : ''}" data-rem-plate="${idx}" title="${isManual ? 'Toque para remover' : ''}">${fmtPlateLabel(p)} kg</span>`
+        ).join('')
+        : `<span class="muted">Somente a barra (${barDisp} ${c.unit})</span>`;
+
+      if (isManual) {
+        chipsEl.querySelectorAll('[data-rem-plate]').forEach(chip => {
+          chip.onclick = () => {
+            const idx = Number(chip.getAttribute('data-rem-plate'));
+            c.manualPlates.splice(idx, 1);
+            saveState();
+            renderCarga();
+          };
+        });
+      }
+
+      $('plate-diff').textContent = (!isManual && diffKg > 0.05)
+        ? `Diferença restante (sobra): ${fmtNum(diffKg * unitFactor, 2)} ${c.unit}`
+        : (isManual && used.length ? 'Toque em uma anilha acima para removê-la.' : '');
+    }
+
+    function renderBenchmarks() {
+      const names = [...new Set(state.benchmarks.map(b => b.name))].sort();
+      const filterEl = $('bench-filter');
+      const curF = filterEl.value;
+      filterEl.innerHTML = `<option value="">Todos os benchmarks</option>` + names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
+      filterEl.value = names.includes(curF) ? curF : '';
+
+      const grouped = {};
+      state.benchmarks
+        .filter(b => !filterEl.value || b.name === filterEl.value)
+        .forEach(b => (grouped[b.name] = grouped[b.name] || []).push(b));
+
+      const box = $('bench-list');
+      const keys = Object.keys(grouped).sort();
+      box.innerHTML = keys.length ? keys.map(name => {
+        const items = grouped[name].slice().sort((a, b) => a.date.localeCompare(b.date));
+        const units = new Set(items.map(i => i.unit || 'mm:ss'));
+        const unitLabel = units.size > 1 ? 'misto' : [...units][0];
+        let evo = '';
+        if (items.length > 1 && units.size === 1) {
+          const u = [...units][0];
+          const s0 = parseBenchToSec(items[0].time, u);
+          const s1 = parseBenchToSec(items[items.length - 1].time, u);
+          if (s0 !== null && s1 !== null) {
+            const diff = s1 - s0;
+            evo = `<span class="badge ${diff <= 0 ? 'ok' : 'warn'}">${fmtDelta(diff)}</span>`;
+          }
+        }
+        return `<div class="bench-group">
+          <div class="row" style="margin-bottom:4px;">
+            <div>
+              <strong style="font-size:16px;">${esc(name)}</strong>
+              <span class="badge info" style="margin-left:4px;">${esc(unitLabel)}</span>
+              <div class="muted">${esc(items[0].desc || '')}</div>
+            </div>
+            ${evo}
+          </div>
+          ${items.map(it => `
+            <div class="bench-attempt">
+              <div>
+                <strong>${fmtDateBR(it.date)}</strong>
+                ${it.notes ? ` · <span class="muted">${esc(it.notes)}</span>` : ''}
+              </div>
+              <div class="row" style="gap:5px;">
+                <span class="num" style="font-size:21px;">${esc(it.time)}</span>
+                <button type="button" class="icon-btn ghost" data-edit-bm="${esc(it.id)}" style="width:32px;min-height:32px;">✎</button>
+              </div>
+            </div>`).join('')}
+        </div>`;
+      }).join('') : `<div class="muted">Nenhum benchmark registrado.</div>`;
+
+      box.querySelectorAll('[data-edit-bm]').forEach(btn => {
+        btn.onclick = () => openBenchModal(state.benchmarks.find(x => x.id === btn.getAttribute('data-edit-bm')));
+      });
+    }
+
+    function setTab(tab) {
+      curTab = tab;
+      document.querySelectorAll('.tabs button').forEach(b => {
+        const active = b.getAttribute('data-tab') === tab;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-selected', String(active));
+      });
+      ['mes', 'relatorio', 'prs', 'carga', 'benchmarks'].forEach(t => $(`view-${t}`).classList.toggle('hidden', t !== tab));
+      $('app').classList.toggle('wide', tab === 'relatorio' || tab === 'carga');
+      render();
+    }
+
+    function render() {
+      applyTheme();
+      renderHeader();
+      renderFooter();
+      if (curTab === 'mes') renderMes();
+      if (curTab === 'relatorio') renderRelatorio();
+      if (curTab === 'prs') renderPRs();
+      if (curTab === 'carga') renderCarga();
+      if (curTab === 'benchmarks') renderBenchmarks();
+    }
+
+    function openGoalModal() {
+      if (isYearLocked(curYear)) {
+        showToast('Ano encerrado: as metas não podem mais ser alteradas.');
+        return;
+      }
+      const yd = ensureYear(curYear);
+      let tempGoals = getYearGoals(curYear).slice();
+
+      const draw = box => {
+        const annual = Math.max(1, Math.min(366, Math.round(Number(box.querySelector('#inp-g').value) || yd.goal)));
+        const sum = tempGoals.reduce((a, b) => a + b, 0);
+        box.querySelector('#mg-sum').innerHTML = `Soma mensal: <strong class="${sum === annual ? 'pos' : 'neg'}">${sum}</strong> / ${annual}`;
+        box.querySelector('#mg-list').innerHTML = MONTHS_SHORT.map((ms, i) => `
+          <div class="row" style="padding:5px 0;border-bottom:1px solid var(--line);">
+            <span><strong>${ms}</strong> <span class="muted">(${daysInMonth(curYear, i)}d)</span></span>
+            <span class="meta-ctrl">
+              <button type="button" data-gd="${i}" ${isMonthLocked(curYear, i) ? 'disabled' : ''}>−</button>
+              <span>${tempGoals[i]}</span>
+              <button type="button" data-gi="${i}" ${isMonthLocked(curYear, i) ? 'disabled' : ''}>+</button>
+            </span>
+          </div>`).join('');
+        box.querySelectorAll('[data-gd]').forEach(b => b.onclick = () => {
+          const i = Number(b.getAttribute('data-gd'));
+          if (isMonthLocked(curYear, i)) return;
+          tempGoals[i] = Math.max(0, tempGoals[i] - 1); draw(box);
+        });
+        box.querySelectorAll('[data-gi]').forEach(b => b.onclick = () => {
+          const i = Number(b.getAttribute('data-gi'));
+          if (isMonthLocked(curYear, i)) return;
+          tempGoals[i] = Math.min(daysInMonth(curYear, i), tempGoals[i] + 1); draw(box);
+        });
+      };
+
+      openModal(`
+        <h2>Metas de ${curYear}</h2>
+        <div class="field">
+          <label>Meta anual de dias (1 a 366)</label>
+          <input id="inp-g" type="number" min="1" max="366" value="${yd.goal}" style="width:100%;">
+        </div>
+        <div id="mg-sum" class="muted" style="margin-bottom:6px;"></div>
+        <div id="mg-list" style="max-height:240px;overflow-y:auto;padding-right:4px;"></div>
+        <div class="row" style="margin-top:12px;">
+          <button type="button" id="m-cancel">Cancelar</button>
+          <button type="button" id="m-save" class="primary">Salvar metas</button>
+        </div>
+      `, box => {
+        draw(box);
+        box.querySelector('#inp-g').oninput = () => {
+          const g = Math.max(1, Math.min(366, Math.round(Number(box.querySelector('#inp-g').value) || 0)));
+          if (g > 0) {
+            tempGoals = hamiltonGoals(curYear, g);
+          }
+          draw(box);
+        };
+        box.querySelector('#m-cancel').onclick = closeModal;
+        box.querySelector('#m-save').onclick = () => {
+          const g = Math.max(1, Math.min(366, Math.round(Number(box.querySelector('#inp-g').value) || 235)));
+          const sum = tempGoals.reduce((a, b) => a + b, 0);
+          yd.goal = sum !== g ? sum : g;
+          yd.customGoals = tempGoals;
+          saveState(); closeModal(); render();
+          showToast(sum !== g ? `Meta anual ajustada para ${sum} (soma mensal).` : `Metas de ${curYear} salvas!`);
+        };
+      });
+    }
+
+    function openNewYearModal() {
+      openModal(`
+        <h2>Criar ou acessar ano</h2>
+        <div class="field">
+          <label>Ano (ex: 2027)</label>
+          <input id="ny-val" type="number" min="2020" max="2099" value="${CUR_Y + 1}">
+        </div>
+        <div class="row" style="margin-top:12px;">
+          <button type="button" id="m-cancel">Cancelar</button>
+          <button type="button" id="m-go" class="primary">Abrir ano</button>
+        </div>
+      `, box => {
+        box.querySelector('#m-cancel').onclick = closeModal;
+        box.querySelector('#m-go').onclick = () => {
+          const y = Math.round(Number(box.querySelector('#ny-val').value));
+          if (y >= 2020 && y <= 2099) {
+            ensureYear(y); curYear = y; saveState(); closeModal(); render();
+            showToast(`Ano ${y} aberto.`);
+          }
+        };
+      });
+    }
+
+    function openProfileModal() {
+      const todayIso = `${CUR_Y}-${String(CUR_M + 1).padStart(2, '0')}-${String(CUR_D).padStart(2, '0')}`;
+      openModal(`
+        <h2>Perfil e Peso</h2>
+        <div class="field"><label>Nome</label><input id="pf-name" maxlength="30" value="${esc(state.profile.name || '')}"></div>
+        <div class="field"><label>Idade</label><input id="pf-age" type="number" min="1" max="120" value="${esc(state.profile.age || '')}"></div>
+        <div class="field"><label>Peso de hoje (${fmtDateBR(todayIso)}) em kg</label><input id="pf-w" type="number" step="0.1" min="20" max="350" value="${esc(state.profile.weights[todayIso] || '')}"></div>
+        <div class="row" style="margin-top:12px;">
+          <button type="button" id="m-cancel">Cancelar</button>
+          <button type="button" id="m-save" class="primary">Salvar</button>
+        </div>
+      `, box => {
+        box.querySelector('#m-cancel').onclick = closeModal;
+        box.querySelector('#m-save').onclick = () => {
+          state.profile.name = box.querySelector('#pf-name').value.trim();
+          state.profile.age = box.querySelector('#pf-age').value.trim();
+          const w = Number(box.querySelector('#pf-w').value);
+          if (w > 0) state.profile.weights[todayIso] = w;
+          saveState(); closeModal(); render(); showToast('Perfil salvo.');
+        };
+      });
+    }
+
+    function openPrModal(pr) {
+      const isEdit = !!pr;
+      openModal(`
+        <h2>${isEdit ? 'Editar PR' : 'Novo PR'}</h2>
+        <div class="field"><label>Exercício</label><input id="pr-ex" value="${esc(pr?.exercise || '')}" placeholder="Ex: Back Squat"></div>
+        <div class="row">
+          <div class="field" style="flex:1;"><label>Peso (kg)</label><input id="pr-w" type="number" step="0.5" min="1" value="${esc(pr?.weight ?? '')}"></div>
+          <div class="field" style="flex:1;"><label>Reps</label><input id="pr-r" type="number" min="1" value="${esc(pr?.reps ?? 1)}"></div>
+        </div>
+        <div class="field"><label>Data</label><input id="pr-d" type="date" value="${esc(pr?.date || `${CUR_Y}-${String(CUR_M + 1).padStart(2, '0')}-${String(CUR_D).padStart(2, '0')}`)}"></div>
+        <div class="field"><label>Observação (opcional)</label><input id="pr-nt" value="${esc(pr?.notes || '')}" placeholder="Ex: cinto, pausa..."></div>
+        <div class="row" style="margin-top:12px;">
+          ${isEdit ? `<button type="button" id="m-del" style="color:var(--accent);">Excluir</button>` : '<span></span>'}
+          <div class="row" style="gap:6px;">
+            <button type="button" id="m-cancel">Cancelar</button>
+            <button type="button" id="m-save" class="primary">Salvar</button>
+          </div>
+        </div>
+      `, box => {
+        box.querySelector('#m-cancel').onclick = closeModal;
+        if (isEdit) box.querySelector('#m-del').onclick = () => {
+          state.prs = state.prs.filter(x => x.id !== pr.id);
+          if (state.carga.prId === pr.id) state.carga.prId = '';
+          saveState(); closeModal(); render(); showToast('PR excluído.');
+        };
+        box.querySelector('#m-save').onclick = () => {
+          const ex = box.querySelector('#pr-ex').value.trim();
+          const w = Number(box.querySelector('#pr-w').value);
+          const r = Math.max(1, Math.round(Number(box.querySelector('#pr-r').value) || 1));
+          const d = box.querySelector('#pr-d').value;
+          const nt = box.querySelector('#pr-nt').value.trim();
+          if (!ex || w <= 0) { showToast('Informe exercício e peso.'); return; }
+          if (isEdit) Object.assign(pr, { exercise: ex, weight: w, reps: r, date: d, notes: nt });
+          else state.prs.unshift({ id: 'pr_' + Date.now(), exercise: ex, weight: w, reps: r, date: d, notes: nt });
+          saveState(); closeModal(); render(); showToast('PR salvo!');
+        };
+      });
+    }
+
+    function openBenchModal(bm) {
+      const isEdit = !!bm;
+      openModal(`
+        <h2>${isEdit ? 'Editar Benchmark' : 'Novo Benchmark'}</h2>
+        <div class="field"><label>Nome</label><input id="bm-n" value="${esc(bm?.name || '')}" placeholder="Ex: Grace"></div>
+        <div class="field"><label>Descrição</label><input id="bm-desc" value="${esc(bm?.desc || '')}" placeholder="Ex: 30 Clean & Jerk 70 kg"></div>
+        <div class="row">
+          <div class="field" style="flex:1;"><label>Tempo</label><input id="bm-t" value="${esc(bm?.time || '')}" placeholder="04:35"></div>
+          <div class="field" style="width:104px;"><label>Formato</label>
+            <select id="bm-u">
+              <option value="mm:ss" ${bm?.unit !== 'hh:mm' ? 'selected' : ''}>mm:ss</option>
+              <option value="hh:mm" ${bm?.unit === 'hh:mm' ? 'selected' : ''}>hh:mm</option>
+            </select>
+          </div>
+        </div>
+        <div class="field"><label>Data</label><input id="bm-d" type="date" value="${esc(bm?.date || `${CUR_Y}-${String(CUR_M + 1).padStart(2, '0')}-${String(CUR_D).padStart(2, '0')}`)}"></div>
+        <div class="field"><label>Carga / Splits / Obs.</label><input id="bm-nt" value="${esc(bm?.notes || '')}" placeholder="Ex: 70 kg"></div>
+        <div class="row" style="margin-top:12px;">
+          ${isEdit ? `<button type="button" id="m-del" style="color:var(--accent);">Excluir</button>` : '<span></span>'}
+          <div class="row" style="gap:6px;">
+            <button type="button" id="m-cancel">Cancelar</button>
+            <button type="button" id="m-save" class="primary">Salvar</button>
+          </div>
+        </div>
+      `, box => {
+        box.querySelector('#m-cancel').onclick = closeModal;
+        if (isEdit) box.querySelector('#m-del').onclick = () => {
+          state.benchmarks = state.benchmarks.filter(x => x.id !== bm.id);
+          saveState(); closeModal(); renderBenchmarks(); showToast('Registro excluído.');
+        };
+        box.querySelector('#m-save').onclick = () => {
+          const name = box.querySelector('#bm-n').value.trim();
+          const time = box.querySelector('#bm-t').value.trim();
+          if (!name || !time) { showToast('Informe nome e tempo.'); return; }
+          const payload = {
+            name,
+            desc: box.querySelector('#bm-desc').value.trim(),
+            time,
+            unit: box.querySelector('#bm-u').value,
+            date: box.querySelector('#bm-d').value,
+            notes: box.querySelector('#bm-nt').value.trim()
+          };
+          if (isEdit) Object.assign(bm, payload);
+          else state.benchmarks.push({ id: 'bm_' + Date.now(), ...payload });
+          saveState(); closeModal(); renderBenchmarks(); showToast('Benchmark salvo!');
+        };
+      });
+    }
+
+    function download(name, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportReportPDF() {
+      $('menu-pop').classList.add('hidden');
+      const yd = ensureYear(curYear);
+      const goals = getYearGoals(curYear);
+      const sumGoals = goals.reduce((a, b) => a + b, 0);
+      const counts = yd.months.map((s, m) => s.slice(0, daysInMonth(curYear, m)).replace(/0/g, '').length);
+      const totalDone = counts.reduce((a, b) => a + b, 0);
+      const totalDays = daysInYear(curYear);
+      const elapsedDays = curYear === CUR_Y
+        ? Math.min(totalDays, Math.floor((Date.UTC(CUR_Y, CUR_M, CUR_D) - Date.UTC(curYear, 0, 1)) / 86400000) + 1)
+        : (curYear < CUR_Y ? totalDays : 0);
+
+      const allStr = yd.months.map((s, m) => s.slice(0, daysInMonth(curYear, m))).join('');
+      const maxStreak = Math.max(0, ...allStr.split('0').map(x => x.length));
+      const monthsHit = counts.filter((v, i) => v >= goals[i]).length;
+      const goalPct = yd.goal ? (totalDone / yd.goal) * 100 : 0;
+      const yearPct = elapsedDays ? (totalDone / elapsedDays) * 100 : 0;
+      const balance = totalDone - sumGoals;
+      const genDate = new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+
+      // Converte texto UTF-8 para literal PDF com encoding WinAnsi (suporte a ç, ã, õ, é, ê, á, í, ó, ú, etc.)
+      const pdfStr = s => {
+        const str = String(s ?? '').replace(/−/g, '-').replace(/—/g, '-').replace(/–/g, '-');
+        let out = '(';
+        for (let i = 0; i < str.length; i++) {
+          const code = str.charCodeAt(i);
+          if (code === 0x28 || code === 0x29 || code === 0x5c) {
+            out += '\\' + str[i];
+          } else if (code >= 0x20 && code <= 0x7e) {
+            out += str[i];
+          } else if (code >= 0xa0 && code <= 0xff) {
+            out += '\\' + code.toString(8).padStart(3, '0');
+          } else {
+            out += '?';
+          }
+        }
+        return out + ')';
+      };
+
+      const cmds = [];
+      const setFill = (r, g, b) => cmds.push(`${r.toFixed(3)} ${g.toFixed(3)} ${b.toFixed(3)} rg`);
+      const setStroke = (r, g, b) => cmds.push(`${r.toFixed(3)} ${g.toFixed(3)} ${b.toFixed(3)} RG`);
+      const drawRect = (x, y, w, h, fill, stroke) => {
+        if (fill) setFill(fill[0], fill[1], fill[2]);
+        if (stroke) setStroke(stroke[0], stroke[1], stroke[2]);
+        cmds.push(`${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)} re ${fill && stroke ? 'B' : fill ? 'f' : 'S'}`);
+      };
+      const drawLine = (x1, y1, x2, y2, w = 0.6, col = [0.85, 0.87, 0.90]) => {
+        cmds.push(`${w.toFixed(2)} w`);
+        setStroke(col[0], col[1], col[2]);
+        cmds.push(`${x1.toFixed(1)} ${y1.toFixed(1)} m ${x2.toFixed(1)} ${y2.toFixed(1)} l S`);
+      };
+      const drawText = (txt, x, y, size = 10, bold = false, col = [0.07, 0.09, 0.15]) => {
+        setFill(col[0], col[1], col[2]);
+        cmds.push(`BT /${bold ? 'F2' : 'F1'} ${size} Tf ${x.toFixed(1)} ${y.toFixed(1)} Td ${pdfStr(txt)} Tj ET`);
+      };
+
+      // Página A4 em pontos: 595 x 842
+      const W = 595, H = 842, M = 38;
+      const CW = W - M * 2;
+      drawRect(0, 0, W, H, [1, 1, 1], null);
+
+      // Cabeçalho
+      let y = H - 48;
+      drawText(`WODTrack - Relatório Anual ${curYear}`, M, y, 20, true, [0.07, 0.09, 0.15]);
+      drawText(`Gerado em: ${genDate}`, W - M - 118, y + 6, 9, false, [0.35, 0.40, 0.47]);
+      if (state.profile.name) {
+        drawText(`Perfil: ${state.profile.name}`, M, y - 16, 10, false, [0.35, 0.40, 0.47]);
+        y -= 14;
+      }
+      drawLine(M, y - 10, W - M, y - 10, 2, [0.86, 0.15, 0.15]);
+      y -= 28;
+
+      // 6 KPIs (3x2)
+      const kpis = [
+        ['TREINOS / META', `${totalDone} / ${yd.goal}`, [0.07, 0.09, 0.15]],
+        ['% DA META', `${goalPct.toFixed(2).replace('.', ',')}%`, [0.07, 0.09, 0.15]],
+        ['SALDO', `${balance > 0 ? '+' : ''}${balance}`, balance >= 0 ? [0.09, 0.50, 0.24] : [0.73, 0.11, 0.11]],
+        ['APROVEITAMENTO NO ANO', `${yearPct.toFixed(2).replace('.', ',')}%`, [0.07, 0.09, 0.15]],
+        ['MAIOR SEQUÊNCIA', `${maxStreak} d`, [0.07, 0.09, 0.15]],
+        ['MESES BATIDOS', `${monthsHit} de 12`, [0.07, 0.09, 0.15]]
+      ];
+      const kw = (CW - 16) / 3, kh = 44;
+      kpis.forEach((k, i) => {
+        const colIdx = i % 3;
+        const rowIdx = Math.floor(i / 3);
+        const kx = M + colIdx * (kw + 8);
+        const ky = y - rowIdx * (kh + 8) - kh;
+        drawRect(kx, ky, kw, kh, [0.97, 0.98, 0.99], [0.84, 0.86, 0.90]);
+        drawText(k[0], kx + 10, ky + kh - 14, 7.5, true, [0.35, 0.40, 0.47]);
+        drawText(k[1], kx + 10, ky + 11, 15, true, k[2]);
+      });
+      y -= (kh * 2 + 28);
+
+      // Tabela Mensal (12 meses + Total)
+      drawText(`TABELA MENSAL - ${curYear}`, M, y, 11, true, [0.07, 0.09, 0.15]);
+      drawLine(M, y - 4, W - M, y - 4, 1, [0.82, 0.84, 0.88]);
+      y -= 10;
+
+      const cols = [M + 6, M + 150, M + 225, M + 305, M + 380, M + 455];
+      drawRect(M, y - 18, CW, 18, [0.94, 0.95, 0.97], null);
+      ['MÊS', 'DIAS', 'TREINOS', 'META', 'SALDO', '%'].forEach((h, i) => {
+        drawText(h, cols[i], y - 12, 8.5, true, [0.22, 0.25, 0.32]);
+      });
+      y -= 18;
+
+      counts.forEach((v, m) => {
+        const g = goals[m];
+        const d = daysInMonth(curYear, m);
+        const diff = v - g;
+        const pct = g ? Math.round((v / g) * 100) : 0;
+        const rh = 19;
+        if (m % 2 === 1) drawRect(M, y - rh, CW, rh, [0.985, 0.988, 0.992], null);
+        drawText(MONTHS[m], cols[0], y - 13, 9.5, true, [0.07, 0.09, 0.15]);
+        drawText(String(d), cols[1], y - 13, 9.5, false, [0.25, 0.28, 0.35]);
+        drawText(String(v), cols[2], y - 13, 9.5, true, [0.07, 0.09, 0.15]);
+        drawText(String(g), cols[3], y - 13, 9.5, false, [0.25, 0.28, 0.35]);
+        drawText(`${diff > 0 ? '+' : ''}${diff}`, cols[4], y - 13, 9.5, true, diff >= 0 ? [0.09, 0.50, 0.24] : [0.73, 0.11, 0.11]);
+        drawText(`${pct}%`, cols[5], y - 13, 9.5, false, [0.25, 0.28, 0.35]);
+        drawLine(M, y - rh, W - M, y - rh, 0.4, [0.90, 0.91, 0.94]);
+        y -= rh;
+      });
+
+      // Linha Total
+      drawRect(M, y - 21, CW, 21, [0.93, 0.94, 0.96], [0.75, 0.78, 0.83]);
+      drawText('TOTAL', cols[0], y - 14, 9.5, true, [0.07, 0.09, 0.15]);
+      drawText(String(totalDays), cols[1], y - 14, 9.5, true, [0.07, 0.09, 0.15]);
+      drawText(String(totalDone), cols[2], y - 14, 9.5, true, [0.07, 0.09, 0.15]);
+      drawText(String(sumGoals), cols[3], y - 14, 9.5, true, [0.07, 0.09, 0.15]);
+      drawText(`${balance > 0 ? '+' : ''}${balance}`, cols[4], y - 14, 9.5, true, balance >= 0 ? [0.09, 0.50, 0.24] : [0.73, 0.11, 0.11]);
+      drawText(`${sumGoals ? Math.round((totalDone / sumGoals) * 100) : 0}%`, cols[5], y - 14, 9.5, true, [0.07, 0.09, 0.15]);
+      y -= 42;
+
+      // Duas colunas inferiores: Modalidades (esq.) e Comparativo + Peso (dir.)
+      const halfW = (CW - 16) / 2;
+      const colRX = M + halfW + 16;
+
+      // Esquerda: Distribuição por modalidade
+      let yL = y;
+      drawText('DISTRIBUIÇÃO POR MODALIDADE', M, yL, 10, true, [0.07, 0.09, 0.15]);
+      drawLine(M, yL - 4, M + halfW, yL - 4, 0.8, [0.82, 0.84, 0.88]);
+      yL -= 18;
+
+      const totalBySp = {};
+      [...allStr].forEach(c => {
+        if (c !== '0') {
+          const id = c === '1' ? 'b' : c;
+          totalBySp[id] = (totalBySp[id] || 0) + 1;
+        }
+      });
+      const spArr = Object.entries(totalBySp).sort((a, b) => b[1] - a[1]);
+      if (spArr.length) {
+        spArr.slice(0, 10).forEach(([id, cnt]) => {
+          const sp = sportById(id);
+          const pct = totalDone ? Math.round((cnt / totalDone) * 100) : 0;
+          drawText(sp.name, M + 4, yL, 9.5, false, [0.07, 0.09, 0.15]);
+          drawText(`${cnt} d (${pct}%)`, M + halfW - 62, yL, 9.5, true, [0.07, 0.09, 0.15]);
+          drawLine(M, yL - 5, M + halfW, yL - 5, 0.4, [0.90, 0.91, 0.94]);
+          yL -= 16;
+        });
+      } else {
+        drawText('Nenhum treino registrado.', M + 4, yL, 9.5, false, [0.42, 0.45, 0.50]);
+      }
+
+      // Direita: Comparativo Anual & Evolução de Peso
+      let yR = y;
+      const availYears = Object.keys(state.years).map(Number).filter(yr => yr !== curYear).sort((a, b) => a - b);
+      const otherY = availYears.length
+        ? availYears.reduce((best, yr) => Math.abs(yr - curYear) < Math.abs(best - curYear) ? yr : best, availYears[0])
+        : null;
+      if (otherY !== null && state.years[otherY]) {
+        const oDone = state.years[otherY].months.reduce((s, str, m) => s + str.slice(0, daysInMonth(otherY, m)).replace(/0/g, '').length, 0);
+        const diff = totalDone - oDone;
+        drawRect(colRX, yR - 54, halfW, 56, [0.97, 0.98, 0.99], [0.84, 0.86, 0.90]);
+        drawText(`COMPARATIVO: ${curYear} VS ${otherY}`, colRX + 10, yR - 14, 9, true, [0.07, 0.09, 0.15]);
+        drawText(`${otherY}: ${oDone} d`, colRX + 10, yR - 36, 11, true, [0.30, 0.34, 0.40]);
+        drawText(`${curYear}: ${totalDone} d`, colRX + 90, yR - 36, 11, true, [0.07, 0.09, 0.15]);
+        drawText(`${diff > 0 ? '+' : ''}${diff} d`, colRX + 180, yR - 36, 11, true, diff >= 0 ? [0.09, 0.50, 0.24] : [0.73, 0.11, 0.11]);
+        yR -= 68;
+      }
+
+      const wKeys = Object.keys(state.profile.weights).sort();
+      if (wKeys.length) {
+        const vals = wKeys.map(k => Number(state.profile.weights[k]));
+        const firstW = vals[0];
+        const lastW = vals[vals.length - 1];
+        const diffW = lastW - firstW;
+        drawRect(colRX, yR - 54, halfW, 56, [0.97, 0.98, 0.99], [0.84, 0.86, 0.90]);
+        drawText('EVOLUÇÃO DE PESO', colRX + 10, yR - 14, 9, true, [0.07, 0.09, 0.15]);
+        drawText(`Inicial: ${fmtNum(firstW)} kg`, colRX + 10, yR - 32, 9.5, false, [0.30, 0.34, 0.40]);
+        drawText(`Atual: ${fmtNum(lastW)} kg`, colRX + 10, yR - 45, 9.5, true, [0.07, 0.09, 0.15]);
+        drawText(`Var.: ${diffW > 0 ? '+' : ''}${fmtNum(diffW)} kg`, colRX + 120, yR - 39, 10.5, true, diffW <= 0 ? [0.09, 0.50, 0.24] : [0.73, 0.11, 0.11]);
+      }
+
+      // Rodapé
+      drawLine(M, 38, W - M, 38, 0.5, [0.85, 0.87, 0.90]);
+      drawText(`WODTrack - Diário de Treinos · Relatório gerado em ${genDate}`, M, 24, 8, false, [0.45, 0.48, 0.55]);
+
+      // Monta o arquivo binário PDF 1.4 válido
+      const contentStream = cmds.join('\n');
+      const objects = [
+        '1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n',
+        '2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n',
+        `3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>\nendobj\n`,
+        '4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>\nendobj\n',
+        '5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>\nendobj\n',
+        `6 0 obj\n<< /Length ${contentStream.length} >>\nstream\n${contentStream}\nendstream\nendobj\n`
+      ];
+
+      let pdf = '%PDF-1.4\n';
+      const offsets = [0];
+      objects.forEach(obj => {
+        offsets.push(pdf.length);
+        pdf += obj;
+      });
+      const xrefOffset = pdf.length;
+      pdf += `xref\n0 ${objects.length + 1}\n`;
+      pdf += '0000000000 65535 f \n';
+      for (let i = 1; i <= objects.length; i++) {
+        pdf += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
+      }
+      pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`;
+
+      // Converte cada byte para Uint8Array (evita que o navegador re-codifique escapes octais WinAnsi como UTF-8)
+      const bytes = new Uint8Array(pdf.length);
+      for (let i = 0; i < pdf.length; i++) bytes[i] = pdf.charCodeAt(i) & 0xff;
+      const blob = new Blob([bytes], { type: 'application/pdf' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `WODTrack-Relatorio-${curYear}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(`PDF de ${curYear} gerado!`);
+    }
+
+    function createPdfDoc(title, genDate) {
+      const W = 595, H = 842, M = 38;
+      const CW = W - M * 2;
+      const pages = [];
+      let cmds = [];
+      let y = 0;
+
+      const pdfStr = s => {
+        const str = String(s ?? '').replace(/−/g, '-').replace(/—/g, '-').replace(/–/g, '-').replace(/·/g, '|');
+        let out = '(';
+        for (let i = 0; i < str.length; i++) {
+          const code = str.charCodeAt(i);
+          if (code === 0x28 || code === 0x29 || code === 0x5c) {
+            out += '\\' + str[i];
+          } else if (code >= 0x20 && code <= 0x7e) {
+            out += str[i];
+          } else if (code >= 0xa0 && code <= 0xff) {
+            out += '\\' + code.toString(8).padStart(3, '0');
+          } else {
+            out += '?';
+          }
+        }
+        return out + ')';
+      };
+
+      const setFill = (r, g, b) => cmds.push(`${r.toFixed(3)} ${g.toFixed(3)} ${b.toFixed(3)} rg`);
+      const setStroke = (r, g, b) => cmds.push(`${r.toFixed(3)} ${g.toFixed(3)} ${b.toFixed(3)} RG`);
+      const drawRect = (x, yy, w, h, fill, stroke) => {
+        if (fill) setFill(fill[0], fill[1], fill[2]);
+        if (stroke) setStroke(stroke[0], stroke[1], stroke[2]);
+        cmds.push(`${x.toFixed(1)} ${yy.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)} re ${fill && stroke ? 'B' : fill ? 'f' : 'S'}`);
+      };
+      const drawLine = (x1, y1, x2, y2, w = 0.6, col = [0.85, 0.87, 0.90]) => {
+        cmds.push(`${w.toFixed(2)} w`);
+        setStroke(col[0], col[1], col[2]);
+        cmds.push(`${x1.toFixed(1)} ${y1.toFixed(1)} m ${x2.toFixed(1)} ${y2.toFixed(1)} l S`);
+      };
+      const drawText = (txt, x, yy, size = 10, bold = false, col = [0.07, 0.09, 0.15]) => {
+        setFill(col[0], col[1], col[2]);
+        cmds.push(`BT /${bold ? 'F2' : 'F1'} ${size} Tf ${x.toFixed(1)} ${yy.toFixed(1)} Td ${pdfStr(txt)} Tj ET`);
+      };
+      const clipText = (txt, maxChars) => {
+        const s = String(txt ?? '');
+        return s.length > maxChars ? s.slice(0, maxChars - 1) + '...' : s;
+      };
+
+      const startPage = (isFirst) => {
+        cmds = [];
+        pages.push(cmds);
+        drawRect(0, 0, W, H, [1, 1, 1], null);
+        y = H - 48;
+        drawText(title, M, y, isFirst ? 18 : 13, true, [0.07, 0.09, 0.15]);
+        drawText(`Gerado em: ${genDate}`, W - M - 118, y + (isFirst ? 5 : 2), 9, false, [0.35, 0.40, 0.47]);
+        if (isFirst && state.profile.name) {
+          drawText(`Perfil: ${state.profile.name}`, M, y - 16, 10, false, [0.35, 0.40, 0.47]);
+          y -= 14;
+        }
+        drawLine(M, y - 10, W - M, y - 10, 2, [0.86, 0.15, 0.15]);
+        y -= 26;
+      };
+
+      const ensureSpace = (needed) => {
+        if (y - needed < 54) startPage(false);
+      };
+
+      const downloadPdf = (filename) => {
+        const objects = [];
+        const addObj = body => {
+          objects.push(`${objects.length + 1} 0 obj\n${body}\nendobj\n`);
+          return objects.length;
+        };
+        const catalogId = addObj(''); // placeholder
+        const pagesId = addObj('');   // placeholder
+        const f1Id = addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+        const f2Id = addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+
+        const pageIds = [];
+        pages.forEach((pCmds, idx) => {
+          // Footer on each page
+          pCmds.push('0.50 w', '0.850 0.870 0.900 RG', `${M.toFixed(1)} 38.0 m ${(W - M).toFixed(1)} 38.0 l S`);
+          pCmds.push('0.450 0.480 0.550 rg', `BT /F1 8 Tf ${M.toFixed(1)} 24.0 Td ${pdfStr(`WODTrack - Diario de Treinos | Gerado em ${genDate}`)} Tj ET`);
+          pCmds.push('0.450 0.480 0.550 rg', `BT /F1 8 Tf ${(W - M - 48).toFixed(1)} 24.0 Td ${pdfStr(`Pag. ${idx + 1}/${pages.length}`)} Tj ET`);
+
+          const stream = pCmds.join('\n');
+          const contentId = addObj(`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`);
+          const pageId = addObj(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 ${f1Id} 0 R /F2 ${f2Id} 0 R >> >> /Contents ${contentId} 0 R >>`);
+          pageIds.push(pageId);
+        });
+
+        objects[catalogId - 1] = `${catalogId} 0 obj\n<< /Type /Catalog /Pages ${pagesId} 0 R >>\nendobj\n`;
+        objects[pagesId - 1] = `${pagesId} 0 obj\n<< /Type /Pages /Kids [${pageIds.map(id => `${id} 0 R`).join(' ')}] /Count ${pageIds.length} >>\nendobj\n`;
+
+        let pdf = '%PDF-1.4\n';
+        const offsets = [0];
+        objects.forEach(obj => {
+          offsets.push(pdf.length);
+          pdf += obj;
+        });
+        const xrefOffset = pdf.length;
+        pdf += `xref\n0 ${objects.length + 1}\n`;
+        pdf += '0000000000 65535 f \n';
+        for (let i = 1; i <= objects.length; i++) {
+          pdf += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
+        }
+        pdf += `trailer\n<< /Size ${objects.length + 1} /Root ${catalogId} 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`;
+
+        const bytes = new Uint8Array(pdf.length);
+        for (let i = 0; i < pdf.length; i++) bytes[i] = pdf.charCodeAt(i) & 0xff;
+        const blob = new Blob([bytes], { type: 'application/pdf' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      };
+
+      startPage(true);
+      return {
+        M, W, CW,
+        getY: () => y,
+        setY: ny => { y = ny; },
+        drawRect, drawLine, drawText, clipText, ensureSpace, downloadPdf
+      };
+    }
+
+    function writePRsSection(doc, showHeading) {
+      if (showHeading) {
+        doc.ensureSpace(46);
+        doc.drawText('PERSONAL RECORDS (PRs)', doc.M, doc.getY(), 12, true, [0.07, 0.09, 0.15]);
+        doc.drawLine(doc.M, doc.getY() - 4, doc.W - doc.M, doc.getY() - 4, 1, [0.82, 0.84, 0.88]);
+        doc.setY(doc.getY() - 12);
+      }
+
+      const sortEl = $('pr-sort');
+      const sortMode = sortEl ? sortEl.value : 'az';
+      const list = state.prs.slice();
+      if (sortMode === 'weight') list.sort((a, b) => b.weight - a.weight);
+      else if (sortMode === 'date') list.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      else list.sort((a, b) => a.exercise.localeCompare(b.exercise, 'pt-BR'));
+
+      const cols = [doc.M + 6, doc.M + 178, doc.M + 234, doc.M + 276, doc.M + 344, doc.M + 412];
+      const drawTableHeader = () => {
+        doc.ensureSpace(26);
+        const y = doc.getY();
+        doc.drawRect(doc.M, y - 18, doc.CW, 18, [0.94, 0.95, 0.97], null);
+        ['EXERCÍCIO', 'CARGA', 'REPS', '1RM (EPLEY)', 'DATA', 'OBS.'].forEach((h, i) => {
+          doc.drawText(h, cols[i], y - 12, 7.5, true, [0.22, 0.25, 0.32]);
+        });
+        doc.setY(y - 18);
+      };
+
+      drawTableHeader();
+      if (!list.length) {
+        doc.drawText('Nenhum PR registrado.', doc.M + 6, doc.getY() - 16, 9.5, false, [0.42, 0.45, 0.50]);
+        doc.setY(doc.getY() - 28);
+        return;
+      }
+
+      list.forEach((p, idx) => {
+        if (doc.getY() - 22 < 54) {
+          doc.ensureSpace(30);
+          drawTableHeader();
+        }
+        const y = doc.getY();
+        const rh = 19;
+        if (idx % 2 === 1) doc.drawRect(doc.M, y - rh, doc.CW, rh, [0.985, 0.988, 0.992], null);
+        const epley = p.reps > 1 ? `${fmtNum(p.weight * (1 + p.reps / 30), 1)} kg` : '-';
+        doc.drawText(doc.clipText(p.exercise, 32), cols[0], y - 13, 9, true, [0.07, 0.09, 0.15]);
+        doc.drawText(`${fmtNum(p.weight)} kg`, cols[1], y - 13, 9, true, [0.86, 0.15, 0.15]);
+        doc.drawText(String(p.reps || 1), cols[2], y - 13, 9, false, [0.25, 0.28, 0.35]);
+        doc.drawText(epley, cols[3], y - 13, 9, false, [0.25, 0.28, 0.35]);
+        doc.drawText(fmtDateBR(p.date), cols[4], y - 13, 8.5, false, [0.25, 0.28, 0.35]);
+        doc.drawText(doc.clipText(p.notes || '-', 20), cols[5], y - 13, 8.5, false, [0.35, 0.40, 0.47]);
+        doc.drawLine(doc.M, y - rh, doc.W - doc.M, y - rh, 0.4, [0.90, 0.91, 0.94]);
+        doc.setY(y - rh);
+      });
+      doc.setY(doc.getY() - 18);
+    }
+
+    function writeWodsSection(doc, showHeading) {
+      if (showHeading) {
+        doc.ensureSpace(46);
+        doc.drawText('WODs / BENCHMARKS', doc.M, doc.getY(), 12, true, [0.07, 0.09, 0.15]);
+        doc.drawLine(doc.M, doc.getY() - 4, doc.W - doc.M, doc.getY() - 4, 1, [0.82, 0.84, 0.88]);
+        doc.setY(doc.getY() - 16);
+      }
+
+      const grouped = {};
+      state.benchmarks.forEach(b => (grouped[b.name] = grouped[b.name] || []).push(b));
+      const names = Object.keys(grouped).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+
+      if (!names.length) {
+        doc.drawText('Nenhum benchmark registrado.', doc.M + 6, doc.getY() - 10, 9.5, false, [0.42, 0.45, 0.50]);
+        doc.setY(doc.getY() - 24);
+        return;
+      }
+
+      names.forEach(name => {
+        const items = grouped[name].slice().sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+        const units = new Set(items.map(i => i.unit || 'mm:ss'));
+        const unitLabel = units.size > 1 ? 'misto' : [...units][0];
+        let evoTxt = '';
+        let evoCol = [0.09, 0.50, 0.24];
+        if (items.length > 1 && units.size === 1) {
+          const u = [...units][0];
+          const s0 = parseBenchToSec(items[0].time, u);
+          const s1 = parseBenchToSec(items[items.length - 1].time, u);
+          if (s0 !== null && s1 !== null) {
+            const diff = s1 - s0;
+            evoTxt = `Evolução: ${fmtDelta(diff)}`;
+            evoCol = diff <= 0 ? [0.09, 0.50, 0.24] : [0.73, 0.11, 0.11];
+          }
+        }
+
+        const boxH = 38 + items.length * 17;
+        doc.ensureSpace(boxH + 10);
+        const topY = doc.getY();
+        doc.drawRect(doc.M, topY - boxH, doc.CW, boxH, [0.975, 0.980, 0.988], [0.84, 0.86, 0.90]);
+        doc.drawText(`${name} (${unitLabel})`, doc.M + 10, topY - 15, 11, true, [0.07, 0.09, 0.15]);
+        if (evoTxt) doc.drawText(evoTxt, doc.W - doc.M - 105, topY - 15, 9, true, evoCol);
+        doc.drawText(doc.clipText(items[0].desc || '', 96), doc.M + 10, topY - 28, 8.2, false, [0.35, 0.40, 0.47]);
+        doc.drawLine(doc.M + 8, topY - 34, doc.W - doc.M - 8, topY - 34, 0.5, [0.85, 0.87, 0.90]);
+
+        let ry = topY - 34;
+        items.forEach(it => {
+          doc.drawText(fmtDateBR(it.date), doc.M + 12, ry - 12, 9, true, [0.07, 0.09, 0.15]);
+          doc.drawText(it.time || '-', doc.M + 92, ry - 12, 9.5, true, [0.86, 0.15, 0.15]);
+          doc.drawText(it.unit || 'mm:ss', doc.M + 148, ry - 12, 8.2, false, [0.35, 0.40, 0.47]);
+          doc.drawText(doc.clipText(it.notes || '', 58), doc.M + 206, ry - 12, 8.5, false, [0.25, 0.28, 0.35]);
+          ry -= 17;
+        });
+
+        doc.setY(topY - boxH - 12);
+      });
+    }
+
+    function exportPRsPDF() {
+      const genDate = new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+      const doc = createPdfDoc('WODTrack — Relatório de PRs', genDate);
+      writePRsSection(doc, false);
+      doc.downloadPdf('WODTrack-PRs.pdf');
+      showToast('PDF de PRs gerado!');
+    }
+
+    function exportWodsPDF() {
+      const genDate = new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+      const doc = createPdfDoc('WODTrack — Relatório de WODs (Benchmarks)', genDate);
+      writeWodsSection(doc, false);
+      doc.downloadPdf('WODTrack-WODs.pdf');
+      showToast('PDF de WODs gerado!');
+    }
+
+    function exportPRsAndWodsPDF() {
+      $('menu-pop').classList.add('hidden');
+      const genDate = new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+      const doc = createPdfDoc('WODTrack — Relatório de PRs e WODs', genDate);
+      writePRsSection(doc, true);
+      writeWodsSection(doc, true);
+      doc.downloadPdf('WODTrack-PRs-WODs.pdf');
+      showToast('PDF de PRs e WODs gerado!');
+    }
+
+    $('sel-year').onchange = e => { curYear = Number(e.target.value); ensureYear(curYear); saveState(); render(); };
+    $('btn-prev-month').onclick = () => { if (curMonth > 0) { curMonth--; render(); } };
+    $('btn-next-month').onclick = () => { if (curMonth < 11) { curMonth++; render(); } };
+    $('sel-sport').onchange = e => { state.selectedSport = e.target.value; saveState(); renderMes(); };
+    $('btn-checkin-today').onclick = () => { curYear = CUR_Y; curMonth = CUR_M; toggleDay(CUR_Y, CUR_M, CUR_D - 1); };
+    $('btn-edit-goals-rel').onclick = openGoalModal;
+    $('btn-export-pdf-rel').onclick = exportReportPDF;
+    $('btn-menu').onclick = e => { e.stopPropagation(); $('menu-pop').classList.toggle('hidden'); };
+    document.addEventListener('click', e => {
+      if (!e.target.closest('#menu-pop') && !e.target.closest('#btn-menu')) $('menu-pop').classList.add('hidden');
+    });
+
+    document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => setTab(b.getAttribute('data-tab')));
+
+    $('act-edit-goal').onclick = () => { $('menu-pop').classList.add('hidden'); openGoalModal(); };
+    $('act-edit-profile').onclick = () => { $('menu-pop').classList.add('hidden'); openProfileModal(); };
+    $('act-new-year').onclick = () => { $('menu-pop').classList.add('hidden'); openNewYearModal(); };
+    $('chk-dark-mode').onchange = e => { state.theme = e.target.checked ? 'dark' : 'light'; saveState(); applyTheme(); };
+    $('chk-optional-hol').onchange = e => { state.showOptionalHolidays = e.target.checked; saveState(); render(); };
+
+    $('act-export-json').onclick = () => {
+      $('menu-pop').classList.add('hidden');
+      state.lastBackup = new Date().toISOString(); saveState();
+      download(`wodtrack-backup-${CUR_Y}.json`, JSON.stringify(state, null, 2), 'application/json');
+      showToast('Backup JSON exportado.');
+    };
+    $('act-import-json').onclick = () => { $('menu-pop').classList.add('hidden'); $('file-import').click(); };
+    $('file-import').onchange = e => {
+      const f = e.target.files?.[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const parsed = JSON.parse(String(r.result));
+          if (!parsed || !parsed.years) throw new Error();
+          state = normalizeState(parsed); saveState(); render();
+          showToast('Backup importado!');
+        } catch (err) { showToast('JSON inválido.'); }
+      };
+      r.readAsText(f); e.target.value = '';
+    };
+    $('act-export-csv').onclick = () => {
+      $('menu-pop').classList.add('hidden');
+      const yd = ensureYear(curYear), goals = getYearGoals(curYear);
+      let csv = 'Mes;Dias;Treinos;Meta;Saldo\n';
+      yd.months.forEach((s, m) => {
+        const d = daysInMonth(curYear, m);
+        const v = s.slice(0, d).replace(/0/g, '').length;
+        csv += `${MONTHS[m]};${d};${v};${goals[m]};${v - goals[m]}\n`;
+      });
+      download(`wodtrack-${curYear}.csv`, '\uFEFF' + csv, 'text/csv;charset=utf-8');
+      showToast(`CSV de ${curYear} exportado.`);
+    };
+    $('act-export-pdf').onclick = exportReportPDF;
+    $('act-export-prs-wods-pdf').onclick = exportPRsAndWodsPDF;
+    $('act-reset-seed').onclick = () => {
+      $('menu-pop').classList.add('hidden');
+      openModal(`
+        <h2>Restaurar dados originais?</h2>
+        <p class="muted">Substitui os dados atuais pelos registros originais de 2025, 2026, PRs e Benchmarks da planilha.</p>
+        <div class="row" style="margin-top:12px;">
+          <button type="button" id="m-cancel">Cancelar</button>
+          <button type="button" id="m-save" class="primary">Restaurar</button>
+        </div>
+      `, box => {
+        box.querySelector('#m-cancel').onclick = closeModal;
+        box.querySelector('#m-save').onclick = () => {
+          state = getSeedState(); saveState(); closeModal(); render();
+          showToast('Dados originais restaurados.');
+        };
+      });
+    };
+
+    $('pr-search').oninput = renderPRs;
+    $('pr-sort').onchange = renderPRs;
+    $('btn-export-prs-pdf').onclick = exportPRsPDF;
+    $('btn-add-pr').onclick = () => openPrModal(null);
+
+    $('carga-pr-select').onchange = e => {
+      state.carga.prId = e.target.value;
+      const pr = state.prs.find(x => x.id === e.target.value);
+      if (pr) { state.carga.baseKg = pr.weight; state.carga.useEpley = false; }
+      saveState(); renderCarga();
+    };
+    $('mode-reg').onclick = () => { state.carga.useEpley = false; saveState(); renderCarga(); };
+    $('mode-1rm').onclick = () => { state.carga.useEpley = true; saveState(); renderCarga(); };
+    $('unit-kg').onclick = () => { state.carga.unit = 'kg'; saveState(); renderCarga(); };
+    $('unit-lb').onclick = () => { state.carga.unit = 'lb'; saveState(); renderCarga(); };
+    $('carga-base-input').oninput = e => {
+      const v = Number(e.target.value);
+      if (v > 0) {
+        state.carga.baseKg = state.carga.unit === 'lb' ? v / KG_TO_LB : v;
+        state.carga.prId = ''; state.carga.useEpley = false;
+        saveState(); renderCarga();
+      }
+    };
+    $('btn-quick-100').onclick = () => { state.carga.baseKg = 100; state.carga.prId = ''; saveState(); renderCarga(); };
+    $('btn-quick-140').onclick = () => { state.carga.baseKg = 140; state.carga.prId = ''; saveState(); renderCarga(); };
+    document.querySelectorAll('[data-step]').forEach(btn => {
+      btn.onclick = () => {
+        const delta = Number(btn.getAttribute('data-step'));
+        const isLb = state.carga.unit === 'lb';
+        const deltaKg = isLb ? delta / KG_TO_LB : delta;
+        state.carga.baseKg = Math.max(1, Number((getEffectiveBaseKg() + deltaKg).toFixed(2)));
+        state.carga.prId = ''; state.carga.useEpley = false;
+        saveState(); renderCarga();
+      };
+    });
+    $('carga-round').onchange = e => { state.carga.round = Number(e.target.value); saveState(); renderCarga(); };
+    $('carga-bar').onchange = e => { state.carga.barKg = Number(e.target.value); saveState(); renderCarga(); };
+    $('carga-max-plate').onchange = e => { state.carga.maxPlateKg = Number(e.target.value); saveState(); renderCarga(); };
+    $('carga-custom-pct').oninput = renderCarga;
+    $('plate-mode-auto').onclick = () => { state.carga.plateMode = 'auto'; saveState(); renderCarga(); };
+    $('plate-mode-manual').onclick = () => { state.carga.plateMode = 'manual'; saveState(); renderCarga(); };
+    $('btn-plate-undo').onclick = () => { state.carga.manualPlates.pop(); saveState(); renderCarga(); };
+    $('btn-plate-clear').onclick = () => { state.carga.manualPlates = []; saveState(); renderCarga(); };
+
+    $('bench-filter').onchange = renderBenchmarks;
+    $('btn-export-wods-pdf').onclick = exportWodsPDF;
+    $('btn-add-bench').onclick = () => openBenchModal(null);
+
+    render();
+    if (!existedBeforeRollover && CUR_M === 0 && CUR_D === 1) {
+      showToast(`Ano ${CUR_Y} criado automaticamente.`);
+    }
+  </script>
+</body>
+</html>
